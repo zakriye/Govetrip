@@ -968,6 +968,9 @@ function initCookieConsent() {
     settingsButton.setAttribute('aria-expanded', String(!panel.hidden));
   });
   document.body.append(settingsButton);
+  const openSettings = () => { settingsButton.click(); settingsButton.hidden = false; };
+  window.gvtOpenCookieSettings = openSettings;
+  if (location.hash === '#cookie-settings') setTimeout(openSettings, 0);
 
   const saveChoices = (affiliate) => {
     const wasAffiliateEnabled = hasAffiliateConsent();
@@ -978,6 +981,7 @@ function initCookieConsent() {
       return;
     }
     cookieConsent = nextConsent;
+    settingsButton.hidden = true;
     status.hidden = true;
     panel.hidden = true;
     settingsButton.setAttribute('aria-expanded', 'false');
@@ -1011,6 +1015,7 @@ function initCookieConsent() {
   }
   window.addEventListener('gvt-lang', render);
   render();
+  settingsButton.hidden = !!cookieConsent;
   if (hasAffiliateConsent()) loadAffiliateFeatures();
 }
 
@@ -1488,9 +1493,50 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
       parts.to.classList.toggle('empty', !to.value);
       parts.dates.classList.toggle('empty', !dates.classList.contains('on'));
     };
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'search-float-close';
+    closeButton.setAttribute('aria-label', 'Close');
+    closeButton.textContent = '×';
+    const backdropEl = document.createElement('div');
+    backdropEl.className = 'search-float-backdrop';
+    let spacer = null;
+    const closeFloat = () => {
+      if (!spacer) return;
+      card.classList.remove('search-floating');
+      card.style.removeProperty('--sf-top');
+      spacer.remove();
+      spacer = null;
+      backdropEl.remove();
+      closeButton.remove();
+    };
+    const openFloat = () => {
+      if (spacer) return;
+      spacer = document.createElement('div');
+      spacer.style.height = card.offsetHeight + 'px';
+      card.parentNode.insertBefore(spacer, card);
+      card.style.setProperty('--sf-top', Math.round(header.getBoundingClientRect().bottom + 8) + 'px');
+      card.classList.add('search-floating');
+      card.appendChild(closeButton);
+      document.body.appendChild(backdropEl);
+    };
+    backdropEl.addEventListener('click', closeFloat);
+    closeButton.addEventListener('click', closeFloat);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeFloat(); });
+    go.addEventListener('click', () => setTimeout(closeFloat, 0));
     const toSearch = (focus) => {
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => { if (focus) focus.click(); if (focus && focus.focus) focus.focus(); }, 450);
+      openFloat();
+      setTimeout(() => {
+        if (focus) focus.click();
+        if (focus && focus.focus) focus.focus({ preventScroll: true });
+        setTimeout(() => {
+          const open = card.querySelector('.pc-pop:not([hidden])');
+          if (open) {
+            const over = open.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom + 12;
+            if (over > 0) card.scrollBy({ top: over, behavior: 'smooth' });
+          }
+        }, 80);
+      }, 50);
     };
     bar.addEventListener('click', (event) => {
       const key = event.target.closest('button')?.dataset.s;
@@ -1547,24 +1593,42 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
     const stop = (e) => e.preventDefault();
     document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => document.addEventListener(n, stop));
+    const L = {
+      en: ['Compare flights, hotels and car rentals', 'Available in 12 languages'],
+      fi: ['Vertaa lentoja, hotelleja ja autovuokrausta', 'Saatavilla 12 kielellä'],
+      sv: ['Jämför flyg, hotell och hyrbilar', 'Finns på 12 språk'],
+      no: ['Sammenlign fly, hoteller og leiebiler', 'Tilgjengelig på 12 språk'],
+      da: ['Sammenlign fly, hoteller og lejebiler', 'Tilgængelig på 12 sprog'],
+      de: ['Flüge, Hotels und Mietwagen vergleichen', 'In 12 Sprachen verfügbar'],
+      fr: ['Comparez vols, hôtels et locations de voitures', 'Disponible en 12 langues'],
+      es: ['Compara vuelos, hoteles y alquiler de coches', 'Disponible en 12 idiomas'],
+      it: ['Confronta voli, hotel e noleggio auto', 'Disponibile in 12 lingue'],
+      nl: ['Vergelijk vluchten, hotels en autohuur', 'Beschikbaar in 12 talen'],
+      pl: ['Porównuj loty, hotele i wynajem samochodów', 'Dostępne w 12 językach'],
+      pt: ['Compare voos, hotéis e aluguer de carros', 'Disponível em 12 idiomas']
+    };
+    const lg = L[(document.documentElement.lang || 'en').slice(0, 2).toLowerCase()] || L.en;
     const showSplash = () => {
-      if (document.querySelector('.gvt-splash')) return;
-      const splash = document.createElement('div');
-      splash.className = 'gvt-splash';
-      splash.setAttribute('aria-hidden', 'true');
-      splash.innerHTML = '<div class="gvt-splash-inner"><img class="gvt-splash-emblem" src="/assets/splash-emblem.png" alt="">'
-        + '<img class="gvt-splash-word" src="/assets/splash-word.png" alt=""></div>'
-        + '<div class="gvt-splash-plane"><span class="gvt-splash-trail"></span>'
-        + '<svg viewBox="0 0 24 24" width="46" height="46"><path fill="#6d28d9" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>';
-      document.documentElement.appendChild(splash);
-      document.documentElement.classList.add('gvt-splashing');
-      const done = () => {
-        if (!splash.parentNode) return;
-        splash.classList.add('gvt-splash-out');
-        document.documentElement.classList.remove('gvt-splashing');
-        setTimeout(() => splash.remove(), 450);
-      };
-      setTimeout(done, 3600);
+    if (document.querySelector('.gvt-splash')) return;
+    const splash = document.createElement('div');
+    splash.className = 'gvt-splash';
+    splash.setAttribute('aria-hidden', 'true');
+    splash.innerHTML = '<div class="gvt-splash-inner"><img class="gvt-splash-emblem" src="/assets/splash-emblem-dark.png" alt="">'
+      + '<div class="gvt-splash-title">GoVeTrip</div>'
+      + '<div class="gvt-splash-tag">' + lg[0] + '</div>'
+      + '<div class="gvt-splash-pill">' + lg[1] + '</div>'
+      + '<img class="gvt-splash-flags" src="/assets/splash-flags.png" alt=""></div>'
+      + '<div class="gvt-splash-plane"><span class="gvt-splash-trail"></span>'
+      + '<svg viewBox="0 0 24 24" width="46" height="46"><path fill="#ffffff" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>';
+    document.documentElement.appendChild(splash);
+    document.documentElement.classList.add('gvt-splashing');
+    const done = () => {
+      if (!splash.parentNode) return;
+      splash.classList.add('gvt-splash-out');
+      document.documentElement.classList.remove('gvt-splashing');
+      setTimeout(() => splash.remove(), 450);
+    };
+    setTimeout(done, 4600);
       splash.addEventListener('click', done);
     };
     const stamp = () => { try { localStorage.setItem('gvt-splash-ts', String(Date.now())); } catch (e) { /* ignore */ } };
@@ -1617,4 +1681,42 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
 
   const bottom = footer.querySelector('.footer-bottom');
   footer.insertBefore(box, bottom);
+})();
+(function registerWebMcpTools() {
+  const mc = navigator.modelContext;
+  if (!mc || typeof mc.registerTool !== 'function') return;
+  const go = (url) => { window.location.href = url; return { content: [{ type: 'text', text: 'Opening ' + url }] }; };
+  const tools = [
+    {
+      name: 'search_flights',
+      description: 'Search and compare flight prices on GoVeTrip. Use IATA airport codes or city names.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          from: { type: 'string', description: 'Origin airport code or city, e.g. HEL' },
+          to: { type: 'string', description: 'Destination airport code or city, e.g. BCN' },
+          departure: { type: 'string', description: 'Departure date YYYY-MM-DD' },
+          return: { type: 'string', description: 'Optional return date YYYY-MM-DD' },
+          travelers: { type: 'string', description: 'Number of travelers, default 2' }
+        },
+        required: ['from', 'to', 'departure']
+      },
+      execute: async (a) => {
+        const p = new URLSearchParams({ from: a.from, to: a.to, departure: a.departure, tripType: a.return ? 'round' : 'one-way', travelers: a.travelers || '2' });
+        if (a.return) p.set('return', a.return);
+        return go('/results.html?' + p.toString());
+      }
+    },
+    {
+      name: 'open_service_page',
+      description: 'Open a GoVeTrip service page: flights, hotels, cars, packages or stays (holiday homes).',
+      inputSchema: {
+        type: 'object',
+        properties: { service: { type: 'string', enum: ['flights', 'hotels', 'cars', 'packages', 'stays'] } },
+        required: ['service']
+      },
+      execute: async (a) => go(a.service === 'flights' ? '/' : '/' + a.service + '.html')
+    }
+  ];
+  tools.forEach((t) => { try { mc.registerTool(t); } catch (e) { /* ignore */ } });
 })();

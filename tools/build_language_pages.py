@@ -151,6 +151,10 @@ def build():
             url = page_url(lang, page)
             body = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), body, count=1)
             body = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), body, count=1)
+            if page != 'index.html':
+                en_url = page_url('en', page)
+                body = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)',
+                              lambda m: m.group(1) + m.group(2).replace(en_url, url) + m.group(3), body, flags=re.S)
             extra = '\n    <meta property="og:locale" content="%s" />' % LOCALES[lang]
             if indexable:
                 extra += '\n    ' + hreflang_block(page)

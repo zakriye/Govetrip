@@ -2,6 +2,18 @@
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^govetrip\.com$ [NC]
   RewriteRule ^(.*)$ https://www.govetrip.com/$1 [R=301,L]
+
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^$ /index.md [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType "text/markdown; charset=UTF-8" .md
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Link '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"'
+  Header append Vary Accept
 </IfModule>
 
 <FilesMatch "^api-config(\.local|\.example)?\.php$">

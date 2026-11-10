@@ -6,7 +6,11 @@
     <title>Explore Cheap Flight Destinations | GoVeTrip</title>
     <meta name="description" content="Where can you fly cheaply? Explore low-cost flight destinations from your airport and plan your next trip." />
     <link rel="canonical" href="https://www.govetrip.com/explore.html" />
-    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.ico?v=lang57-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang57-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang57-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang57-20261110" />
+<meta property="og:type" content="website" />
     <meta property="og:site_name" content="GoVeTrip" />
     <meta property="og:title" content="Explore Cheap Flight Destinations | GoVeTrip" />
     <meta property="og:description" content="Where can you fly cheaply? Explore low-cost flight destinations from your airport and plan your next trip." />
@@ -16,7 +20,8 @@
     <meta name="twitter:title" content="Explore Cheap Flight Destinations | GoVeTrip" />
     <meta name="twitter:description" content="Where can you fly cheaply? Explore low-cost flight destinations from your airport and plan your next trip." />
     <meta name="twitter:image" content="https://www.govetrip.com/assets/bangkok-skyline.jpg" />
-    <link rel="stylesheet" href="styles.css?v=lang34-20261102" />
+    <link rel="stylesheet" href="styles.css?v=lang57-20261110" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.govetrip.com/explore.html#webpage","url":"https://www.govetrip.com/explore.html","name":"Explore Cheap Flight Destinations | GoVeTrip","description":"Where can you fly cheaply? Explore low-cost flight destinations from your airport and plan your next trip.","isPartOf":{"@id":"https://www.govetrip.com/#website"},"publisher":{"@id":"https://www.govetrip.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.govetrip.com/"},{"@type":"ListItem","position":2,"name":"Explore Cheap Flight Destinations","item":"https://www.govetrip.com/explore.html"}]}]}</script>
   
     <!-- hreflang -->
     <link rel="alternate" hreflang="en" href="https://www.govetrip.com/explore.html" />
@@ -37,7 +42,7 @@
   </head>
   <body>
     <header class="site-header"><div class="container nav-shell">
-      <a class="brand" href="index.html"><img src="assets/govetrip-logo.png" alt="GoVeTrip" width="200" height="65" /></a>
+      <a class="brand" href="index.html"><img src="assets/govetrip-logo-640.png" alt="GoVeTrip" width="200" height="65" /></a>
       <nav class="main-nav" aria-label="Main navigation"><a href="flights.html">Flights</a><a href="hotels.html">Hotels</a><a href="cars.html">Car Rentals</a><a href="packages.html">Package trips</a><a href="stays.html">Holiday homes</a><a href="deals.html">Deals</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
       <a class="btn btn-primary" href="index.html#search">Search now</a>
     </div></header>
@@ -50,8 +55,27 @@
         <label>Trip length <select id="exLen"><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option></select></label>
       </div>
       <p id="exStatus" class="pc-legend"></p>
-      <div class="ex-grid" id="exGrid"></div>
+      <div class="ex-layout"><div class="ex-panel"><div class="ex-grid" id="exGrid"></div><p class="ex-terms"><span>Prices are estimates based on recent searches and vary with date and availability. Taxes, fees and baggage may not be included. The final price and conditions are shown by the booking partner.</span> <a href="terms.html">Read the terms</a></p></div><div class="ex-map" id="exMap" role="region"></div></div>
       <style>
+        .ex-layout{position:relative;margin:0 0 30px;border-radius:20px;overflow:hidden}
+        .ex-panel{position:absolute;z-index:500;top:12px;left:12px;bottom:12px;width:350px;display:flex;flex-direction:column;background:#2b0f4c;border-radius:16px;box-shadow:0 10px 30px rgba(20,5,50,.45);overflow:hidden}
+        .ex-layout .ex-grid{flex:1;grid-template-columns:1fr;gap:10px;margin:0;overflow-y:auto;padding:12px}
+        .ex-terms{margin:0;padding:12px 14px;font-size:.72rem;line-height:1.45;color:#d9cdee;border-top:1px solid rgba(255,255,255,.12)}.ex-terms a{color:#fff;font-weight:700}
+        .ex-layout .ex-card{flex-direction:row;align-items:center;gap:10px;padding:8px;border-radius:16px}
+        .ex-layout .ex-card img{width:84px;height:68px;aspect-ratio:auto;flex:none;border-radius:12px}
+        .ex-layout .ex-card div{padding:0;flex:1;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+        .ex-layout .ex-card h3{grid-column:1;font-size:1rem}.ex-layout .ex-card p{grid-column:1;grid-row:2;font-size:.78rem}
+        .ex-layout .ex-card strong{grid-column:2;grid-row:1/3;margin:0;font-size:1rem;color:#6b2fb5;white-space:nowrap}
+        .ex-layout .ex-card-fallback{min-height:0}.ex-layout .ex-card-fallback div{padding:8px;display:block}
+        .ex-map{background:#ece6f6}.ex-map .leaflet-tile-pane{filter:hue-rotate(38deg) saturate(.75) brightness(1.03) contrast(.96)}
+        .ex-map .leaflet-control-zoom{border:0;box-shadow:0 4px 14px rgba(40,10,90,.3)}.ex-map .leaflet-control-zoom a{color:#6b2fb5;font-weight:700}.ex-map .leaflet-control-zoom a:hover{background:#f1ebff}
+        .ex-map .leaflet-control-attribution{background:rgba(255,255,255,.8);font-size:10px;color:#4a3f66}.ex-map .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 10px 28px rgba(40,10,90,.3)}
+        .ex-map{height:min(82vh,760px);min-height:520px;border:0;border-radius:0;box-shadow:none;z-index:0}
+        .ex-pin-wrap{background:none;border:0}.ex-pin{display:inline-block;transform:translate(-50%,-50%);background:#fff;color:#281a38;font:700 12px/1 system-ui,sans-serif;padding:6px 8px;border-radius:8px;box-shadow:0 2px 8px rgba(40,10,90,.35);border:1px solid #d6cfe6;white-space:nowrap;cursor:pointer}
+        .ex-pin-origin{background:#6b2fb5;color:#fff;border-color:#6b2fb5}.ex-hot .ex-pin{background:#6b2fb5;color:#fff;border-color:#6b2fb5;z-index:900}.ex-hot{z-index:900!important}
+        .ex-pop{display:grid;gap:3px;min-width:140px}.ex-pop span{font-size:.8rem;color:#4a3f66}.ex-pop a{font-weight:700;color:#6b2fb5;text-decoration:none}
+        @media(min-width:861px){.ex-layout .ex-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:none}.ex-layout .ex-card h3{color:#fff}.ex-layout .ex-card p{color:#cdbfe3}.ex-layout .ex-card strong{color:#fff}.ex-layout .ex-card-fallback{border-color:rgba(255,255,255,.18)}}
+        @media(max-width:860px){.ex-layout{display:grid;overflow:visible;border-radius:0}.ex-map{order:-1;height:340px;min-height:0;border-radius:16px}.ex-layout .ex-grid{position:static;width:auto;background:none;padding:0;box-shadow:none;margin-top:12px;overflow:visible}.ex-panel{position:static;width:auto;background:none;box-shadow:none;overflow:visible}.ex-terms{color:#4a3f66;border-top:0;padding:8px 2px}.ex-terms a{color:#6b2fb5}}
         .ex-filters{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0;align-items:end}.ex-filters label{display:grid;gap:4px;font-weight:700;font-size:.85rem;color:#4a3f66;position:relative}
         .ex-filters input[type=text],.ex-filters select{padding:12px;border:1px solid #d6cfe6;border-radius:10px;font:inherit;min-width:200px}.ex-range{display:flex;align-items:center;gap:10px}.ex-range input{width:180px;accent-color:#6b2fb5}.ex-range b{min-width:76px}
         .ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:30px}
@@ -62,8 +86,10 @@
         @media(max-width:760px){.ex-filters{display:grid;grid-template-columns:1fr 1fr;align-items:end}.ex-filters label:first-child{grid-column:1/-1}.ex-filters input[type=text],.ex-filters select{min-width:0;width:100%;box-sizing:border-box}.ex-range input{width:100%;min-width:0}.ex-range{flex-wrap:wrap}.ex-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
         @media(max-width:480px){.ex-filters{grid-template-columns:1fr}.ex-filters label:first-child{grid-column:auto}}
       </style>
-      <script src="explore.js?v=lang34-20261102"></script>
+      <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
+      <script src="assets/leaflet/leaflet.js"></script>
+      <script src="explore.js?v=lang57-20261110"></script>
     </div></main>
   </body>
-  <script src="app.js?v=lang34-20261102"></script>
+  <script src="app.js?v=lang57-20261110"></script>
 </html>

@@ -85,34 +85,104 @@
     list.className = 'pc-suggest'; list.hidden = true;
     input.parentNode.appendChild(list);
     var timer;
+    var lang = (document.documentElement.lang || 'en').slice(0, 2);
+    var anyCopy = {
+      en: ['Can\u2019t decide where to go?', 'Explore everywhere on the map', 'City', 'Airport'],
+      fi: ['Hankala p\u00e4\u00e4tt\u00e4\u00e4 minne menn\u00e4?', 'Tutki kaikkialle kartalla', 'Kaupunki', 'Lentokentt\u00e4'],
+      sv: ['Sv\u00e5rt att v\u00e4lja resm\u00e5l?', 'Utforska \u00f6verallt p\u00e5 kartan', 'Stad', 'Flygplats'],
+      no: ['Vanskelig \u00e5 velge reisem\u00e5l?', 'Utforsk overalt p\u00e5 kartet', 'By', 'Flyplass'],
+      da: ['Sv\u00e6rt at v\u00e6lge rejsem\u00e5l?', 'Udforsk overalt p\u00e5 kortet', 'By', 'Lufthavn'],
+      de: ['Unentschlossen, wohin es gehen soll?', 'Alles auf der Karte entdecken', 'Stadt', 'Flughafen'],
+      fr: ['Du mal \u00e0 choisir ?', 'Explorer partout sur la carte', 'Ville', 'A\u00e9roport'],
+      es: ['\u00bfNo sabes d\u00f3nde ir?', 'Explora todo en el mapa', 'Ciudad', 'Aeropuerto'],
+      it: ['Non sai dove andare?', 'Esplora ovunque sulla mappa', 'Citt\u00e0', 'Aeroporto'],
+      nl: ['Moeilijk kiezen waarheen?', 'Verken overal op de kaart', 'Stad', 'Luchthaven'],
+      pl: ['Trudno wybra\u0107 cel?', 'Odkrywaj wsz\u0119dzie na mapie', 'Miasto', 'Lotnisko'],
+      pt: ['Dif\u00edcil decidir para onde ir?', 'Explore tudo no mapa', 'Cidade', 'Aeroporto']
+    };
+    var ac = anyCopy[lang] || anyCopy.en;
+    var cityPhotos = ['BCN', 'PAR', 'ROM', 'LON', 'BKK', 'LIS', 'ATH', 'AMS', 'DXB', 'NYC', 'STO', 'IST'];
+    var popular = [
+      { name: 'Barcelona', code: 'BCN', country_name: 'Spain', type: 'city' }, { name: 'Paris', code: 'PAR', country_name: 'France', type: 'city' },
+      { name: 'Rome', code: 'ROM', country_name: 'Italy', type: 'city' }, { name: 'London', code: 'LON', country_name: 'United Kingdom', type: 'city' },
+      { name: 'Bangkok', code: 'BKK', country_name: 'Thailand', type: 'city' }
+    ];
+    function pick(it) {
+      hidePackageResults();
+      input.value = it.name + ' (' + it.code + ')'; state[key] = it.code; list.hidden = true;
+      if (key === 'from' || key === 'to') { prefetch(); if (key === 'to' && !state.depart) openPop(); }
+    }
+    function renderList(items, withAny) {
+      list.innerHTML = '';
+      items.slice(0, 6).forEach(function (it) {
+        var li = document.createElement('li');
+        li.className = 'pc-sg';
+        var ico = document.createElement('span'); ico.className = 'pc-sg-ico';
+        var photo = cityPhotos.indexOf(it.code) > -1 ? it.code : (cityPhotos.indexOf(it.city_code) > -1 ? it.city_code : '');
+        if (photo) { var im = document.createElement('img'); im.src = '/assets/cities/' + photo + '.jpg?v=1'; im.alt = ''; im.width = 40; im.height = 40; im.loading = 'lazy'; ico.appendChild(im); ico.className += ' has-photo'; }
+        else ico.textContent = it.type === 'airport' ? '\u2708' : '\uD83D\uDCCD';
+        var txt = document.createElement('span'); txt.className = 'pc-sg-txt';
+        var b = document.createElement('strong'); b.textContent = it.name + (it.country_name ? ', ' + it.country_name : '');
+        var s = document.createElement('small'); s.textContent = it.type === 'airport' ? ac[3] : ac[2];
+        txt.appendChild(b); txt.appendChild(s);
+        var code = document.createElement('span'); code.className = 'pc-sg-code'; code.textContent = it.code;
+        li.appendChild(ico); li.appendChild(txt); li.appendChild(code);
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(it); });
+        list.appendChild(li);
+      });
+      if (withAny) {
+        var a = document.createElement('li'); a.className = 'pc-sg pc-sg-any';
+        a.innerHTML = '<span class="pc-sg-ico">\uD83E\uDDED</span><span class="pc-sg-txt"><strong></strong><small></small></span><span class="pc-sg-code">\u2192</span>';
+        a.querySelector('strong').textContent = ac[0]; a.querySelector('small').textContent = ac[1];
+        a.addEventListener('mousedown', function (e) { e.preventDefault(); window.location.href = 'explore.html'; });
+        list.appendChild(a);
+      }
+      list.hidden = !list.children.length;
+    }
+    if (key === 'to') {
+      input.addEventListener('focus', function () { if (input.value.trim().length < 2) renderList(popular, true); });
+    }
     input.addEventListener('input', function () {
       hidePackageResults();
       state[key] = ''; if (key === 'from') state.fromTouched = true;
       clearTimeout(timer);
-      if (input.value.trim().length < 2) { list.hidden = true; return; }
+      if (input.value.trim().length < 2) { if (key === 'to') renderList(popular, true); else list.hidden = true; return; }
       timer = setTimeout(function () {
         fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(input.value.trim()) + '&locale=en&types[]=city&types[]=airport')
           .then(function (r) { return r.json(); })
-          .then(function (items) {
-            list.innerHTML = '';
-            items.slice(0, 8).forEach(function (it) {
-              var li = document.createElement('li');
-              li.textContent = it.name + ' (' + it.code + '), ' + (it.country_name || '');
-              li.addEventListener('mousedown', function (e) {
-                e.preventDefault(); hidePackageResults();
-                input.value = it.name + ' (' + it.code + ')'; state[key] = it.code; list.hidden = true;
-                if (key === 'from' || key === 'to') { prefetch(); if (key === 'to' && !state.depart) openPop(); }
-              });
-              list.appendChild(li);
-            });
-            list.hidden = !items.length;
-          }).catch(function () { list.hidden = true; });
+          .then(function (items) { renderList(items, key === 'to'); })
+          .catch(function () { list.hidden = true; });
       }, 200);
     });
     input.addEventListener('blur', function () { setTimeout(function () { list.hidden = true; }, 150); });
   }
   bindPlace(fromInput, 'from');
   bindPlace(toInput, 'to');
+
+  (function popularChips() {
+    var bar = $('#pcForm');
+    if (!bar || !root.classList.contains('home-pc')) return;
+    var labels = { en: 'Popular destinations', fi: 'Suositut kohteet', sv: 'Populära resmål', no: 'Populære reisemål', da: 'Populære rejsemål', de: 'Beliebte Reiseziele', fr: 'Destinations populaires', es: 'Destinos populares', it: 'Destinazioni popolari', nl: 'Populaire bestemmingen', pl: 'Popularne kierunki', pt: 'Destinos populares' };
+    var places = [['BCN', 'Barcelona'], ['PAR', 'Paris'], ['ROM', 'Rome'], ['LON', 'London'], ['LIS', 'Lisbon'], ['ATH', 'Athens'], ['AMS', 'Amsterdam'], ['DXB', 'Dubai'], ['BKK', 'Bangkok'], ['NYC', 'New York']];
+    var wrap = document.createElement('div');
+    wrap.className = 'pc-chips';
+    var label = document.createElement('span');
+    label.className = 'pc-chips-label';
+    label.textContent = labels[(document.documentElement.lang || 'en').slice(0, 2)] || labels.en;
+    wrap.appendChild(label);
+    places.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pc-chip'; b.textContent = p[1];
+      b.addEventListener('click', function () {
+        hidePackageResults();
+        toInput.value = p[1] + ' (' + p[0] + ')'; state.to = p[0];
+        prefetch();
+        if (!state.from) { fromInput.focus(); } else if (!state.depart) { openPop(); }
+      });
+      wrap.appendChild(b);
+    });
+    bar.appendChild(wrap);
+  })();
 
   function setDefaultFrom() {
     if (state.fromTouched || state.from || geoDone) return;
@@ -321,4 +391,95 @@
     prefetch();
     if (!pop.hidden) render();
   });
+})();
+
+(function carousel() {
+  var track = document.querySelector('[data-carousel]');
+  if (!track || !track.parentNode) return;
+  var wrap = document.createElement('div');
+  wrap.className = 'deal-carousel';
+  track.parentNode.insertBefore(wrap, track);
+  wrap.appendChild(track);
+  function mk(cls, ch, label, dir) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'car-btn ' + cls; b.textContent = ch; b.setAttribute('aria-label', label);
+    b.addEventListener('click', function () { track.scrollBy({ left: dir * Math.max(240, track.clientWidth * 0.8), behavior: 'smooth' }); });
+    wrap.appendChild(b);
+    return b;
+  }
+  var prev = mk('prev', '\u2039', 'Previous', -1), next = mk('next', '\u203A', 'Next', 1);
+  function sync() {
+    prev.hidden = track.scrollLeft < 8;
+    next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+  }
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
+
+(function liveDeals() {
+  var track = document.querySelector('.quick-deals[data-carousel]');
+  var title = document.querySelector('[data-deal-title]');
+  if (!track || !document.querySelector('.home-pc')) return;
+  var dests = 'STO:Stockholm,TLL:Tallinn,RIX:Riga,CPH:Copenhagen,OSL:Oslo,WAW:Warsaw,PRG:Prague,VIE:Vienna,BCN:Barcelona,ROM:Rome,LIS:Lisbon,PAR:Paris'.split(',').map(function (s) { return s.split(':'); });
+  var fiNames = { Stockholm: 'Tukholma', Riga: 'Riika', Copenhagen: 'Kööpenhamina', Warsaw: 'Varsova', Prague: 'Praha', Vienna: 'Wien', Rome: 'Rooma', Lisbon: 'Lissabon', Paris: 'Pariisi' };
+  var symbols = { EUR: '€', USD: '$', GBP: '£', PLN: 'zł', CHF: 'CHF' };
+  var lang = document.documentElement.lang || 'en';
+  var baseTitle = title ? title.textContent : '';
+  var used = 0;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function currency() { return (typeof currentProfile !== 'undefined' && currentProfile.currency) || 'EUR'; }
+  function originCode() {
+    var m = (document.querySelector('#pcFrom') || {}).value || '';
+    m = m.match(/\(([A-Z]{3})\)/);
+    return m ? m[1] : 'HEL';
+  }
+  function fmt(d) { return d.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'numeric' }); }
+  function cheapest(o, d, month) {
+    return fetch('/prices.php?origin=' + o + '&destination=' + d + '&month=' + month + '&currency=' + currency().toLowerCase())
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.success) return null;
+        var today = new Date().toISOString().slice(0, 10), best = null;
+        Object.keys(j.days).forEach(function (k) { if (k > today && (best === null || j.days[k] < j.days[best])) best = k; });
+        return best ? { date: best, price: j.days[best] } : null;
+      }).catch(function () { return null; });
+  }
+  function load() {
+    var run = ++used, o = originCode(), n = new Date();
+    var m1 = n.getFullYear() + '-' + pad(n.getMonth() + 1), n2 = new Date(n.getFullYear(), n.getMonth() + 1, 1), m2 = n2.getFullYear() + '-' + pad(n2.getMonth() + 1);
+    var list = dests.filter(function (d) { return d[0] !== o; });
+    Promise.all(list.map(function (d) {
+      return cheapest(o, d[0], m1).then(function (h) { return h || cheapest(o, d[0], m2); }).then(function (h) { return h ? { code: d[0], name: d[1], date: h.date, price: h.price } : null; });
+    })).then(function (all) {
+      var res = all.filter(Boolean).sort(function (a, b) { return a.price - b.price; }).slice(0, 8);
+      if (run !== used || res.length < 4) return;
+      track.textContent = '';
+      var sym = symbols[currency()] || currency();
+      res.forEach(function (r) {
+        var dep = new Date(r.date + 'T00:00:00'), ret = new Date(dep.getTime() + 7 * 864e5);
+        var name = lang === 'fi' ? (fiNames[r.name] || r.name) : r.name;
+        var a = document.createElement('a');
+        a.className = 'quick-deal live-deal';
+        a.href = 'results.html?service=flights&from=' + encodeURIComponent(o) + '&to=' + encodeURIComponent(r.name) + '&tripType=round&travelers=1';
+        var img = document.createElement('img');
+        img.src = 'https://photo.hotellook.com/static/cities/480x320/' + r.code + '.auto';
+        img.alt = ''; img.loading = 'lazy'; img.width = 240; img.height = 160;
+        img.addEventListener('error', function () { img.remove(); }, { once: true });
+        var body = document.createElement('div');
+        body.className = 'quick-deal-content';
+        var h = document.createElement('h3'); h.textContent = name;
+        var p = document.createElement('p'); p.textContent = fmt(dep) + ' \u25B8 ' + fmt(ret);
+        var s = document.createElement('strong'); s.textContent = (lang === 'fi' ? 'alk. ' : (typeof gvtT === 'function' && gvtT('from ') !== 'from ' ? gvtT('from ') : 'from ')) + Math.round(r.price) + ' ' + sym;
+        body.appendChild(h); body.appendChild(p); body.appendChild(s);
+        a.appendChild(img); a.appendChild(body);
+        track.appendChild(a);
+      });
+      track.scrollLeft = 0;
+      if (title && baseTitle) title.textContent = baseTitle.replace('128', String(Math.floor(res[0].price)));
+      window.dispatchEvent(new Event('resize'));
+      track.dispatchEvent(new Event('scroll'));
+    });
+  }
+  window.addEventListener('load', function () { setTimeout(load, 4500); });
 })();

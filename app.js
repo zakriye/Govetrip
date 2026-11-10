@@ -56,6 +56,7 @@ const pageTranslations = {
     Vienna: 'Wien',
     Paris: 'Pariisi',
     Lisbon: 'Lissabon',
+    Athens: 'Ateena',
     Bangkok: 'Bangkok',
     'New York': 'New York',
     Riga: 'Riika',

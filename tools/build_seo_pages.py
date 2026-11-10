@@ -101,14 +101,14 @@ def head(title, desc, path, extra_ld, robots='index,follow', lang='en', alts=Non
         '<title>%(t)s</title>\n<meta name="description" content="%(d)s" />\n'
         '<meta name="robots" content="%(r)s, max-image-preview:large" />\n'
         '<link rel="canonical" href="%(u)s" />\n'
-        '<link rel="icon" href="/favicon.ico?v=lang57-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang57-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang57-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang57-20261110" />\n'
+        '<link rel="icon" href="/favicon.ico?v=lang59-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang59-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang59-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang59-20261110" />\n'
         '%(alt)s\n'
         '<meta property="og:type" content="website" /><meta property="og:site_name" content="GoVeTrip" /><meta property="og:locale" content="%(loc)s" />\n'
         '<meta property="og:title" content="%(t)s" /><meta property="og:description" content="%(d)s" />\n'
         '<meta property="og:url" content="%(u)s" /><meta property="og:image" content="%(s)s/assets/bangkok-skyline.jpg" />\n'
         '<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="%(t)s" />\n'
         '<meta name="twitter:description" content="%(d)s" />\n'
-        '<link rel="stylesheet" href="/styles.css?v=lang57-20261110" />\n%(ld)s\n</head>\n'
+        '<link rel="stylesheet" href="/styles.css?v=lang59-20261110" />\n%(ld)s\n</head>\n'
     ) % {'t': escape(title), 'd': escape(desc), 'r': robots, 'u': url, 's': SITE, 'ld': ld, 'lang': lang, 'alt': alt_html, 'loc': locale}
 
 

@@ -1720,3 +1720,10 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
   ];
   tools.forEach((t) => { try { mc.registerTool(t); } catch (e) { /* ignore */ } });
 })();
+
+(function () {
+  var s = document.createElement('script');
+  s.src = '/assistant.js?v=' + assetVersion;
+  s.defer = true;
+  document.head.appendChild(s);
+})();

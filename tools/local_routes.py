@@ -3,6 +3,9 @@ from html import escape
 
 # Origin airport code -> language of the local landing pages
 ORIGIN_LANG = {'HEL': 'fi', 'TKU': 'fi', 'TMP': 'fi', 'OUL': 'fi', 'STO': 'sv', 'CPH': 'da', 'OSL': 'no'}
+# Every language that has local pages for an origin (Copenhagen is also searched in Swedish, e.g. from Malmö)
+ORIGIN_LANGS = {k: [v] for k, v in ORIGIN_LANG.items()}
+ORIGIN_LANGS['CPH'] = ['da', 'sv']
 HREFLANG = {'fi': 'fi', 'sv': 'sv', 'da': 'da', 'no': 'nb'}
 
 # English city name -> local names (fi, sv, da, no)

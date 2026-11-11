@@ -10,8 +10,9 @@ from datetime import date
 from html import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from local_routes import ORIGIN_LANG, HREFLANG, TEXT, city, local_path
+from local_routes import ORIGIN_LANG, ORIGIN_LANGS, HREFLANG, TEXT, city, local_path
 from market_routes import MARKETS
+from route_facts import facts_html
 from things_i18n import T as TH, LANGS as TH_LANGS, HREFLANG as TH_HREFLANG, LOCALE as TH_LOCALE, ACT_QUERIES as TH_QUERIES, PAGES as TH_PAGES, FOOT_PAGES as TH_FOOT
 SITE = 'https://www.govetrip.com'
 TODAY = date.today().isoformat()
@@ -357,7 +358,7 @@ def route_page(o, d):
         '<p>Looking for flights from %(oc)s (%(ocode)s) to %(n)s (%(code)s)? Use GoVeTrip to compare dates and prices, then continue to a trusted partner to book.</p>'
         '<p><a class="btn btn-primary" href="/index.html#search">Search %(ocode)s → %(code)s flights</a></p>'
         '<h2>About the route</h2><p>%(n)s, %(c)s is known for %(h)s. The best time to go is %(best)s.</p>'
-        '%(note)s'
+        '%(note)s%(facts)s'
         '<h2>Tips for cheaper flights from %(oc)s to %(n)s</h2><ul>'
         '<li>Compare several departure dates with the <a href="/index.html#search">price calendar</a>; fares can differ a lot from one day to the next.</li>'
         '<li>Midweek departures are often cheaper than Friday and Sunday flights.</li>'
@@ -370,6 +371,7 @@ def route_page(o, d):
         'oc': escape(ocity), 'oa': escape(oairport), 'ocode': ocode, 'n': escape(name), 'code': code, 'c': escape(country),
         'h': escape(highlights), 'best': escape(best), 'b': booking(name), 'ns': slug(name), 'faq': faq_html(faqs), 'more': more,
         'note': ROUTE_NOTES.get((ocode, code), ''),
+        'facts': facts_html('en', ocode, code, ocity, name, '/results.html'),
     }
     ld = [
         breadcrumbs([('Home', '/'), ('Flights', '/flights/'), ('%s to %s' % (ocity, name), path)]),
@@ -382,8 +384,7 @@ def route_page(o, d):
 def route_alts(ocode, ocity, name, path):
     url = SITE + path
     alts = [('en', url)]
-    lang = ORIGIN_LANG.get(ocode)
-    if lang:
+    for lang in ORIGIN_LANGS.get(ocode, []):
         alts.append((HREFLANG[lang], SITE + local_path(lang, ocity, name, slug)))
     alts.append(('x-default', url))
     return alts
@@ -411,12 +412,13 @@ def local_route_page(o, d, lang):
         '<nav aria-label="Breadcrumb"><a href="%(idx)s">%(home)s</a> › <a href="/%(lang)s/flights/">%(fl)s</a> › %(o)s–%(d)s</nav>'
         '<span class="eyebrow">%(oa)s → %(dc)s</span><h1>%(h1)s</h1><p>%(intro)s</p>'
         '<p><a class="btn btn-primary" href="%(idx)s#search">%(cta)s</a></p>'
-        '<h2>%(tips_h)s</h2><ul>%(tips)s</ul>'
+        '%(facts)s<h2>%(tips_h)s</h2><ul>%(tips)s</ul>'
         '<h2>%(plan)s</h2><p><a href="%(b)s" target="_blank" rel="sponsored noopener">%(hotels)s</a> · <a href="/%(lang)s/cars.html">%(cars)s</a></p>'
         '<h2>%(faq_h)s</h2>%(faq)s<h2>%(rel_h)s</h2><ul>%(more)s</ul></div></main>\n'
     ) % {
         'idx': t['index'], 'nav': nav, 'start': escape(t['start']), 'home': escape(t['home']), 'lang': lang, 'fl': escape(t['flights']),
         'o': escape(v['o']), 'd': escape(v['d']), 'oa': escape(oairport), 'dc': code, 'h1': escape(t['h1'] % v), 'intro': escape(t['intro'] % v),
+        'facts': facts_html(lang, ocode, code, v['o'], v['d'], '/%s/results.html' % lang),
         'cta': escape(t['cta'] % v), 'tips_h': escape(t['tips'] % v), 'tips': tips, 'plan': escape(t['plan']),
         'b': booking(name), 'hotels': escape(t['hotels'] % v), 'cars': escape(t['cars']), 'faq_h': escape(t['faq_h']),
         'faq': ''.join('<h3>%s</h3><p>%s</p>' % (escape(q), escape(a)) for q, a in faqs), 'rel_h': escape(t['related']), 'more': more,
@@ -426,7 +428,7 @@ def local_route_page(o, d, lang):
         '</p><p>%s</p></footer>\n</body>\n</html>\n' % escape(t['disclaimer'])
     )
     ld = [breadcrumbs([(t['home'], t['index']), (t['flights'], '/%s/flights/' % lang), ('%s–%s' % (v['o'], v['d']), path)]), faq_ld(faqs)]
-    alts = [('en', SITE + en_path), (HREFLANG[lang], SITE + path), ('x-default', SITE + en_path)]
+    alts = [('en', SITE + en_path)] + [(HREFLANG[l], SITE + local_path(l, ocity, name, slug)) for l in ORIGIN_LANGS[ocode]] + [('x-default', SITE + en_path)]
     write(path, head(title, desc, path, ld, lang=HREFLANG[lang], alts=alts) + body + foot)
     return path
 
@@ -495,7 +497,7 @@ def market_route_page(mk, o, d):
         '<p>%(intro)s</p>'
         '<p><a class="btn btn-primary" href="/index.html#search">Search %(ocode)s → %(code)s flights</a></p>'
         '<h2>Why visit %(n)s</h2><p>%(n)s, %(c)s is known for %(h)s. The best time to go is %(best)s.</p>'
-        '<h2>Tips for cheaper flights from %(oc)s to %(n)s</h2><ul>%(tips)s</ul>'
+        '%(facts)s<h2>Tips for cheaper flights from %(oc)s to %(n)s</h2><ul>%(tips)s</ul>'
         '<h2>Plan the rest of your trip</h2><p><a href="/destinations/%(ns)s.html">%(n)s travel guide</a> · '
         '<a href="%(b)s" target="_blank" rel="sponsored noopener">Hotels in %(n)s</a> · <a href="/cars.html">Car rental</a></p>'
         '%(faq)s<h2>Related routes</h2><ul>%(more)s</ul></div></main>\n'
@@ -503,6 +505,7 @@ def market_route_page(mk, o, d):
         'mk': mk, 'lab': escape(m['label']) if m['label'] != 'United Kingdom' else 'UK', 'oc': escape(ocity), 'oa': escape(oairport), 'ocode': ocode,
         'n': escape(name), 'code': code, 'c': escape(country), 'h': escape(highlights), 'best': escape(best),
         'intro': escape(m['intro'] % v), 'tips': tips, 'ns': slug(name), 'b': booking(name), 'faq': faq_html(faqs), 'more': more,
+        'facts': facts_html('en', ocode, code, ocity, name, '/results.html'),
     }
     ld = [breadcrumbs([('Home', '/'), ('Flights from the %s' % m['label'], '/%s/flights/' % mk), ('%s to %s' % (ocity, name), path)]), faq_ld(faqs)]
     write(path, head(title, desc, path, ld, lang=m['hreflang'], alts=[(m['hreflang'], SITE + path)], locale_override=m['locale']) + body + FOOT)
@@ -542,14 +545,12 @@ def main():
     local_paths = {lang: [] for lang in TEXT}
     local_links = {lang: [] for lang in TEXT}
     for o in ORIGINS:
-        lang = ORIGIN_LANG.get(o[0])
-        if not lang:
-            continue
-        for d in DESTINATIONS:
-            if d[1] != o[1]:
-                p = local_route_page(o, d, lang)
-                local_paths[lang].append(p)
-                local_links[lang].append((p, TEXT[lang]['rel_link'] % {'o': city(o[1], lang), 'x': city(d[1], lang)}))
+        for lang in ORIGIN_LANGS.get(o[0], []):
+            for d in DESTINATIONS:
+                if d[1] != o[1]:
+                    p = local_route_page(o, d, lang)
+                    local_paths[lang].append(p)
+                    local_links[lang].append((p, TEXT[lang]['rel_link'] % {'o': city(o[1], lang), 'x': city(d[1], lang)}))
     hub_paths = [local_hub(lang, local_links[lang]) for lang in TEXT]
     market_paths = []
     for mk, m in MARKETS.items():

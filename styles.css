@@ -3810,3 +3810,9 @@ body:has(.service-page-shell) main .service-icon{width:2.45rem;height:2.45rem;fl
 body:has(.hero-search-first) .site-header .main-nav,body:has(.service-page-shell) .site-header .main-nav{background:#2b0f4c!important;box-shadow:8px 0 30px rgba(0,0,0,.5)}
 body:has(.hero-search-first) .site-header .main-nav a,body:has(.service-page-shell) .site-header .main-nav a{color:#fff!important;border-color:rgba(255,255,255,.14)!important}
 body:has(.hero-search-first) .site-header .main-nav a svg,body:has(.service-page-shell) .site-header .main-nav a svg{color:#ff9ad0;fill:currentColor;stroke:currentColor}
+/* Account dropdown: keep dark text on white panel inside dark header */
+body .site-header .acc-menu{background:#fff;color:#2b2540}
+body .site-header .acc-menu a,body .site-header .acc-menu button,body .site-header .acc-menu strong{color:#2b2540!important;background:none;border:0}
+body .site-header .acc-menu a:hover,body .site-header .acc-menu button:hover{background:#f1eafe}
+body .site-header .acc-menu .acc-menu-head small{color:#6b6880!important}
+body .site-header .acc-menu .acc-danger{color:#b42318!important}

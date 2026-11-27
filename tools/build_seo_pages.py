@@ -102,20 +102,20 @@ def head(title, desc, path, extra_ld, robots='index,follow', lang='en', alts=Non
         '<title>%(t)s</title>\n<meta name="description" content="%(d)s" />\n'
         '<meta name="robots" content="%(r)s, max-image-preview:large" />\n'
         '<link rel="canonical" href="%(u)s" />\n'
-        '<link rel="icon" href="/favicon.ico?v=lang65-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang65-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang65-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang65-20261110" />\n'
+        '<link rel="icon" href="/favicon.ico?v=lang69-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang69-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang69-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang69-20261110" />\n'
         '%(alt)s\n'
         '<meta property="og:type" content="website" /><meta property="og:site_name" content="GoVeTrip" /><meta property="og:locale" content="%(loc)s" />\n'
         '<meta property="og:title" content="%(t)s" /><meta property="og:description" content="%(d)s" />\n'
         '<meta property="og:url" content="%(u)s" /><meta property="og:image" content="%(s)s/assets/bangkok-skyline.jpg" />\n'
         '<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="%(t)s" />\n'
         '<meta name="twitter:description" content="%(d)s" />\n'
-        '<link rel="stylesheet" href="/styles.css?v=lang65-20261110" />\n%(ld)s\n</head>\n'
+        '<link rel="stylesheet" href="/styles.css?v=lang69-20261110" />\n%(ld)s\n</head>\n'
     ) % {'t': escape(title), 'd': escape(desc), 'r': robots, 'u': url, 's': SITE, 'ld': ld, 'lang': lang, 'alt': alt_html, 'loc': locale}
 
 
 NAV = (
     '<header class="site-header"><div class="container nav-shell"><a class="brand" href="/index.html">'
-    '<img src="/assets/govetrip-logo-640.png" alt="GoVeTrip" width="200" height="64" /></a>'
+    '<img src="/assets/gvt-logo-2.png" alt="GoVeTrip" width="165" height="44" /></a>'
     '<nav class="main-nav" aria-label="Main navigation"><a href="/flights/">Flights</a><a href="/hotels.html">Hotels</a>'
     '<a href="/cars.html">Car Rentals</a><a href="/packages.html">Package trips</a><a href="/stays.html">Holiday homes</a>'
     '<a href="/destinations/">Destinations</a><a href="/deals.html">Deals</a><a href="/about.html">About</a></nav>'
@@ -155,7 +155,7 @@ def write(path, content):
     full = os.path.join(ROOT, path.lstrip('/').replace('/', os.sep))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     if full.endswith('.html') and '</body>' in content:
-        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang65-20261110"></script>\n</body>')
+        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang69-20261110"></script>\n</body>')
     with open(full, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
 
@@ -277,7 +277,7 @@ def things_local_page(d, lang):
         for q, (a, txt) in zip(TH_QUERIES, t['acts']))
     body = (
         '<body>\n<header class="site-header"><div class="container nav-shell"><a class="brand" href="%(idx)s">'
-        '<img src="/assets/govetrip-logo-640.png" alt="GoVeTrip" width="200" height="64" /></a>'
+        '<img src="/assets/gvt-logo-2.png" alt="GoVeTrip" width="165" height="44" /></a>'
         '<nav class="main-nav" aria-label="Main navigation">%(nav)s</nav>'
         '<a class="btn btn-primary" href="%(idx)s#search">%(start)s</a></div></header>\n'
         '<main class="legal-shell"><div class="container legal-card">'
@@ -319,7 +319,7 @@ def things_local_hub(lang):
         lang, slug(d[1]), escape(t['hub_link'] % {'d': city(d[1], lang) if lang in ('fi', 'sv', 'da', 'no') else d[1]})) for d in DESTINATIONS)
     body = (
         '<body>\n<header class="site-header"><div class="container nav-shell"><a class="brand" href="%(idx)s">'
-        '<img src="/assets/govetrip-logo-640.png" alt="GoVeTrip" width="200" height="64" /></a>'
+        '<img src="/assets/gvt-logo-2.png" alt="GoVeTrip" width="165" height="44" /></a>'
         '<nav class="main-nav" aria-label="Main navigation">%(nav)s</nav><a class="btn btn-primary" href="%(idx)s#search">%(start)s</a></div></header>\n'
         '<main class="legal-shell"><div class="container legal-card"><nav aria-label="Breadcrumb"><a href="%(idx)s">%(home)s</a> › %(things)s</nav>'
         '<h1>%(h1)s</h1><p>%(intro)s</p><ul>%(items)s</ul></div></main>\n'
@@ -407,7 +407,7 @@ def local_route_page(o, d, lang):
     nav = ''.join('<a href="%s">%s</a>' % (h, escape(n)) for n, h in t['nav'])
     body = (
         '<body>\n<header class="site-header"><div class="container nav-shell"><a class="brand" href="%(idx)s">'
-        '<img src="/assets/govetrip-logo-640.png" alt="GoVeTrip" width="200" height="64" /></a>'
+        '<img src="/assets/gvt-logo-2.png" alt="GoVeTrip" width="165" height="44" /></a>'
         '<nav class="main-nav" aria-label="Main navigation">%(nav)s</nav>'
         '<a class="btn btn-primary" href="%(idx)s#search">%(start)s</a></div></header>\n'
         '<main class="legal-shell"><div class="container legal-card">'
@@ -442,7 +442,7 @@ def local_hub(lang, links):
     nav = ''.join('<a href="%s">%s</a>' % (h, escape(n)) for n, h in t['nav'])
     body = (
         '<body>\n<header class="site-header"><div class="container nav-shell"><a class="brand" href="%(idx)s">'
-        '<img src="/assets/govetrip-logo-640.png" alt="GoVeTrip" width="200" height="64" /></a>'
+        '<img src="/assets/gvt-logo-2.png" alt="GoVeTrip" width="165" height="44" /></a>'
         '<nav class="main-nav" aria-label="Main navigation">%(nav)s</nav><a class="btn btn-primary" href="%(idx)s#search">%(start)s</a></div></header>\n'
         '<main class="legal-shell"><div class="container legal-card"><nav aria-label="Breadcrumb"><a href="%(idx)s">%(home)s</a> › %(fl)s</nav>'
         '<h1>%(h1)s</h1><p>%(intro)s</p><ul>%(items)s</ul></div></main>\n'

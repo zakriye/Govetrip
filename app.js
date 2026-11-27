@@ -891,20 +891,20 @@ function initCookieConsent() {
 
   const style = document.createElement('style');
   style.textContent = `
-    .gvt-cookie-settings{position:fixed;z-index:1000;bottom:16px;left:16px;border:0;border-radius:999px;padding:10px 16px;background:#32105d;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;box-shadow:0 4px 18px #180b2640;cursor:pointer}
-    .gvt-cookie-panel{position:fixed;z-index:1001;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:22px;border:1px solid #e4def2;border-radius:18px;background:#fff;color:#21152f;box-shadow:0 18px 60px #180b2640;font:15px/1.5 Inter,system-ui,sans-serif}
+    .gvt-cookie-settings{position:fixed;z-index:1000;bottom:16px;left:16px;border:0;border-radius:999px;padding:10px 16px;background:#152f58;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;box-shadow:0 4px 18px #180b2640;cursor:pointer}
+    .gvt-cookie-panel{position:fixed;z-index:1001;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:22px;border:1px solid #dee6f2;border-radius:18px;background:#fff;color:#151f2f;box-shadow:0 18px 60px #180b2640;font:15px/1.5 Inter,system-ui,sans-serif}
     .gvt-cookie-panel[hidden],.gvt-cookie-custom[hidden]{display:none}
     .gvt-cookie-panel h2{margin:0 0 8px;font-size:1.25rem}
     .gvt-cookie-panel p{margin:0 0 14px}
-    .gvt-cookie-panel a{color:#5b21b6}
+    .gvt-cookie-panel a{color:#295cae}
     .gvt-cookie-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-    .gvt-cookie-actions button{flex:1 1 130px;min-height:42px;padding:9px 12px;border:1px solid #d6cfe6;border-radius:10px;background:#fff;color:#32105d;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}
-    .gvt-cookie-actions .gvt-cookie-accept{border-color:#5b21b6;background:#5b21b6;color:#fff}
-    .gvt-cookie-custom{margin-top:16px;padding-top:14px;border-top:1px solid #e4def2}
+    .gvt-cookie-actions button{flex:1 1 130px;min-height:42px;padding:9px 12px;border:1px solid #cfd8e6;border-radius:10px;background:#fff;color:#152f58;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}
+    .gvt-cookie-actions .gvt-cookie-accept{border-color:#295cae;background:#295cae;color:#fff}
+    .gvt-cookie-custom{margin-top:16px;padding-top:14px;border-top:1px solid #dee6f2}
     .gvt-cookie-required,.gvt-cookie-option{display:flex;justify-content:space-between;gap:12px;align-items:center}
-    .gvt-cookie-custom small{display:block;color:#625873}
+    .gvt-cookie-custom small{display:block;color:#586273}
     .gvt-cookie-option{align-items:flex-start;margin-top:12px}
-    .gvt-cookie-option input{width:20px;height:20px;flex:0 0 auto;accent-color:#5b21b6}
+    .gvt-cookie-option input{width:20px;height:20px;flex:0 0 auto;accent-color:#295cae}
     @media(max-width:520px){.gvt-cookie-panel{right:8px;bottom:8px;width:calc(100vw - 16px);padding:18px}.gvt-cookie-settings{bottom:8px;left:8px}}
   `;
   document.head.appendChild(style);
@@ -1562,7 +1562,7 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
   const add = (tag, attrs) => { const el = document.createElement(tag); Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k])); head.appendChild(el); };
   if (!document.querySelector('link[rel="manifest"]')) add('link', { rel: 'manifest', href: '/manifest.webmanifest' });
   if (!document.querySelector('link[rel="apple-touch-icon"]')) add('link', { rel: 'apple-touch-icon', href: '/assets/apple-touch-icon.png' });
-  if (!document.querySelector('meta[name="theme-color"]')) add('meta', { name: 'theme-color', content: '#3b1a7a' });
+  if (!document.querySelector('meta[name="theme-color"]')) add('meta', { name: 'theme-color', content: '#1c3f78' });
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   }

@@ -20,9 +20,14 @@ FROM_PRICE = {'fi': 'Alkaen', 'sv': 'Från', 'no': 'Fra', 'da': 'Fra', 'de': 'Ab
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODAY = date.today().isoformat()
 
-REDIRECT = ("<script>try{var l=localStorage.getItem('govetrip.language');"
-            "if(l&&/^(" + '|'.join(LANGS) + ")$/.test(l)&&!document.documentElement.hasAttribute('data-localized'))"
-            "location.replace('/'+l+'/'+(location.pathname.split('/').pop()||'index.html')+location.search+location.hash)}catch(e){}</script>")
+REDIRECT = ("<script>try{var R=/^(fi|sv|no|da|de|fr|es|it|nl|pl|pt)$/,"
+"M={FI:'fi',SE:'sv',NO:'no',DK:'da',DE:'de',AT:'de',CH:'de',LI:'de',FR:'fr',ES:'es',IT:'it',NL:'nl',PL:'pl',PT:'pt'},"
+"l=localStorage.getItem('govetrip.language'),loc=document.documentElement.hasAttribute('data-localized');"
+"function go(x){location.replace('/'+x+'/'+(location.pathname.split('/').pop()||'index.html')+location.search+location.hash)}"
+"if(!l){var ns=navigator.languages||[navigator.language||''];for(var i=0;i<ns.length;i++){var c=String(ns[i]).slice(0,2).toLowerCase();if(c==='nb'||c==='nn')c='no';if(c==='en'){break}if(R.test(c)){l=c;break}}}"
+"if(l&&R.test(l)){if(!loc)go(l)}else if(!loc&&!localStorage.getItem('govetrip.language')&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){"
+"var g=localStorage.getItem('govetrip.geo');if(g){if(M[g])go(M[g])}else{fetch('https://get.geojs.io/v1/ip/country.json').then(function(r){return r.json()}).then(function(d){var k=String(d&&d.country||'').toUpperCase();localStorage.setItem('govetrip.geo',k||'XX');if(M[k]&&!localStorage.getItem('govetrip.language'))go(M[k])}).catch(function(){})}}"
+"}catch(e){}</script>")
 
 
 def norm(text):

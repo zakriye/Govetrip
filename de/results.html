@@ -6,11 +6,11 @@
     <title>Suchergebnisse | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/de/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang74-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang74-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang74-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang74-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang74-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang75-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang75-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang75-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang75-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang75-20261110" />
   
     <meta property="og:locale" content="de_DE" />
   </head>
@@ -117,8 +117,13 @@
         } else {
           link.href = queryString ? config.url + '?' + queryString : config.url;
         }
+        var ready = ((service === 'flights' || service === 'packages') && origin && dest && out) || ((service === 'hotels' || service === 'stays') && params.get('destination')) || service === 'cars';
+        if (ready && !params.get('stay')) {
+          try { if (window.gvtAccount && window.gvtAccount.recordSearch) window.gvtAccount.recordSearch((origin || '') + ' → ' + (dest || ''), link.href); } catch (e) {}
+          window.location.replace(link.href);
+        }
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang74-20261110"></script>
+  <script src="/app.js?v=lang75-20261110"></script>
 </html>

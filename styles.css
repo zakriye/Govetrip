@@ -3624,8 +3624,8 @@ html, body { max-width: 100%; overflow-x: clip; }
 .site-header { max-width: 100vw; overflow-x: clip; }
 html.is-app, html.is-app body { touch-action: pan-y; overscroll-behavior-x: none; }
 /* App launch animation: emblem forms, plane flies through, wordmark appears */
-.gvt-splash { position: fixed; inset: 0; z-index: 99999; background: #e4effd url("/assets/splash-wing.jpg?v=1") 75% 100% / cover no-repeat; display: flex; flex-direction: column; align-items: center; overflow: hidden; transition: opacity .4s ease; touch-action: none; }
-.gvt-splash::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #e4effd 0%, #e4effd 22%, rgba(228,239,253,.55) 40%, rgba(255,255,255,.18) 56%, rgba(235,243,254,.55) 78%, rgba(228,239,253,.92) 100%); }
+.gvt-splash { position: fixed; inset: 0; z-index: 99999; background: #e4effd url("/assets/splash-wing2.jpg?v=1") 50% 100% / 100% auto no-repeat; display: flex; flex-direction: column; align-items: center; overflow: hidden; transition: opacity .4s ease; touch-action: none; }
+.gvt-splash::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #e4effd 0%, #e4effd 48%, rgba(228,239,253,.7) 56%, rgba(228,239,253,0) 68%, rgba(228,239,253,0) 84%, rgba(228,239,253,.45) 100%); }
 .gvt-splash-out { opacity: 0; pointer-events: none; }
 html.gvt-splashing, html.gvt-splashing body { overflow: hidden; }
 .gvt-splash-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18vh; padding: 0 24px; text-align: center; }

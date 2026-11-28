@@ -102,14 +102,14 @@ def head(title, desc, path, extra_ld, robots='index,follow', lang='en', alts=Non
         '<title>%(t)s</title>\n<meta name="description" content="%(d)s" />\n'
         '<meta name="robots" content="%(r)s, max-image-preview:large" />\n'
         '<link rel="canonical" href="%(u)s" />\n'
-        '<link rel="icon" href="/favicon.ico?v=lang73-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang73-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang73-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang73-20261110" />\n'
+        '<link rel="icon" href="/favicon.ico?v=lang74-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang74-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang74-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang74-20261110" />\n'
         '%(alt)s\n'
         '<meta property="og:type" content="website" /><meta property="og:site_name" content="GoVeTrip" /><meta property="og:locale" content="%(loc)s" />\n'
         '<meta property="og:title" content="%(t)s" /><meta property="og:description" content="%(d)s" />\n'
         '<meta property="og:url" content="%(u)s" /><meta property="og:image" content="%(s)s/assets/bangkok-skyline.jpg" />\n'
         '<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="%(t)s" />\n'
         '<meta name="twitter:description" content="%(d)s" />\n'
-        '<link rel="stylesheet" href="/styles.css?v=lang73-20261110" />\n%(ld)s\n</head>\n'
+        '<link rel="stylesheet" href="/styles.css?v=lang74-20261110" />\n%(ld)s\n</head>\n'
     ) % {'t': escape(title), 'd': escape(desc), 'r': robots, 'u': url, 's': SITE, 'ld': ld, 'lang': lang, 'alt': alt_html, 'loc': locale}
 
 
@@ -155,7 +155,7 @@ def write(path, content):
     full = os.path.join(ROOT, path.lstrip('/').replace('/', os.sep))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     if full.endswith('.html') and '</body>' in content:
-        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang73-20261110"></script>\n</body>')
+        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang74-20261110"></script>\n</body>')
     with open(full, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
 

@@ -367,7 +367,24 @@
             g2.appendChild(el('span', 'gvt-sbar-chip', nmFrom + ' (' + o + ')')); g2.appendChild(el('span', 'gvt-sbar-sw', '\u21c4')); g2.appendChild(el('span', 'gvt-sbar-chip', nmTo + ' (' + d + ')'));
             var bDep = el('button', 'gvt-sbar-date'), bRet = el('button', 'gvt-sbar-date');
             bDep.type = bRet.type = 'button';
-            var g3 = el('div', 'gvt-sbar-g gvt-sbar-dates'); g3.appendChild(bDep); if (curRet) g3.appendChild(bRet);
+            var g3 = el('div', 'gvt-sbar-g gvt-sbar-dates');
+            function stepBtn(which, dir) {
+              var s = el('button', 'gvt-sbar-step', dir < 0 ? '\u2039' : '\u203a'); s.type = 'button';
+              s.addEventListener('click', function () {
+                if (which === 'dep') {
+                  var nd = addDays(selDep, dir); if (nd < today) return;
+                  selDep = nd; if (selRet && selRet < selDep) selRet = selDep;
+                } else {
+                  var nr = addDays(selRet, dir); if (nr < selDep) return;
+                  selRet = nr;
+                }
+                redrawAll(); clearTimeout(applyTimer);
+                applyTimer = setTimeout(function () { if (goBtn.href && (selDep !== curDep || selRet !== curRet)) window.location.href = goBtn.href; }, 1400);
+              });
+              return s;
+            }
+            g3.appendChild(bDep); g3.appendChild(stepBtn('dep', -1)); g3.appendChild(stepBtn('dep', 1));
+            if (curRet) { g3.appendChild(el('span', 'gvt-sbar-div', '')); g3.appendChild(bRet); g3.appendChild(stepBtn('ret', -1)); g3.appendChild(stepBtn('ret', 1)); }
             var g4 = el('div', 'gvt-sbar-g'); g4.appendChild(el('span', 'gvt-sbar-t', pax + ' ' + (pax === 1 ? SB[2] : SB[3])));
             var sbtn = el('button', 'gvt-sbar-go', SB[4]); sbtn.type = 'submit';
             var cal = el('div', 'gvt-cal'); cal.hidden = true;

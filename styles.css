@@ -3988,3 +3988,12 @@ body:has(.results-card) .results-card .result-summary{display:none}
 .gvt-cal-leg span{padding:8px 12px;border-radius:6px;font-weight:700}
 .gvt-cal-lo{background:#7dd6b5}.gvt-cal-mid{background:#ffe08a}.gvt-cal-hi{background:#f9a0a0}
 @media(max-width:700px){.gvt-sbar-g{flex:1 1 100%}.gvt-sbar-go{flex:1 1 100%}.gvt-cal-m+.gvt-cal-m{display:none}.gvt-cal{padding:16px 12px}}
+
+.gvt-sbar{flex-wrap:nowrap;gap:6px;padding:8px;border-radius:12px}
+.gvt-sbar-g{white-space:nowrap}
+.gvt-sbar-dates{gap:0}
+.gvt-sbar-step{width:26px;height:36px;border:0;background:transparent;color:#152f58;font-size:1.3rem;line-height:1;cursor:pointer}
+.gvt-sbar-step:hover{background:#eef3fb;border-radius:6px}
+.gvt-sbar-div{width:1px;height:24px;margin:0 6px;background:#d5dcea}
+.gvt-sbar-go{background:linear-gradient(135deg,#e8472f,#d6402a)}
+@media (max-width:900px){.gvt-sbar{flex-wrap:wrap}}

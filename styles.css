@@ -3961,7 +3961,7 @@ body:has(.results-card) .results-card .result-summary{display:none}
 
 .gvt-bars-body .gvt-bars-row{padding-top:20px}
 .gvt-bar-m{position:absolute;top:-17px;left:0;text-decoration:none;font-size:.72rem;font-weight:600;color:#cfe0ff;white-space:nowrap;text-transform:capitalize;border-left:1px solid #4a6190;padding-left:4px}
-.gvt-sbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:10px;border-radius:14px;background:#0f2447}
+.gvt-sbar{position:sticky;top:var(--gvt-hdr,0px);z-index:19;box-shadow:0 6px 16px #0a183040;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:10px;border-radius:14px;background:#0f2447}
 .gvt-sbar-g{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:8px;background:#fff;color:#152f58;font-weight:600;font-size:.9rem}
 .gvt-sbar-chip{padding:5px 10px;border:1px solid #cfd8e6;border-radius:6px;background:#f4f7fc;white-space:nowrap}
 .gvt-sbar-sw{color:#152f58;font-size:1.1rem}

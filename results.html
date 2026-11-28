@@ -355,6 +355,9 @@
               var rl2 = JSON.parse(localStorage.getItem('gvtRecentSearches')) || [], hit = rl2.filter(function (r) { return r && r.fc === o && r.tc === d; })[0];
               if (hit) { nmFrom = hit.from || o; nmTo = hit.to || d; }
             } catch (e) {}
+            var hdrEl = document.querySelector('.site-header');
+            function setHdr() { document.documentElement.style.setProperty('--gvt-hdr', hdrEl && getComputedStyle(hdrEl).position === 'sticky' ? hdrEl.offsetHeight + 'px' : '0px'); }
+            setHdr(); window.addEventListener('resize', setHdr);
             var sbar = el('form', 'gvt-sbar'), inDep = { value: '' }, inRet = { value: '' }, fiL = lang === 'fi';
             var SB = { fi: ['Meno-paluu', 'Menolento', 'aikuinen', 'aikuista', 'Etsi'], sv: ['Tur och retur', 'Enkelresa', 'vuxen', 'vuxna', 'S\u00f6k'], de: ['Hin und zur\u00fcck', 'Einfach', 'Erwachsener', 'Erwachsene', 'Suchen'], es: ['Ida y vuelta', 'Solo ida', 'adulto', 'adultos', 'Buscar'], fr: ['Aller-retour', 'Aller simple', 'adulte', 'adultes', 'Rechercher'], it: ['Andata e ritorno', 'Solo andata', 'adulto', 'adulti', 'Cerca'], nl: ['Retour', 'Enkele reis', 'volwassene', 'volwassenen', 'Zoeken'], no: ['Tur-retur', 'Enkeltur', 'voksen', 'voksne', 'S\u00f8k'], da: ['Tur-retur', 'Enkeltbillet', 'voksen', 'voksne', 'S\u00f8g'], pl: ['W obie strony', 'W jedn\u0105 stron\u0119', 'doros\u0142y', 'doros\u0142ych', 'Szukaj'], pt: ['Ida e volta', 'S\u00f3 ida', 'adulto', 'adultos', 'Pesquisar'] }[lang] || ['Round trip', 'One way', 'adult', 'adults', 'Search'];
             var g1 = el('div', 'gvt-sbar-g'); g1.appendChild(el('span', 'gvt-sbar-t', curRet ? SB[0] : SB[1]));

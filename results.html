@@ -287,6 +287,7 @@
               if (selRet) u.searchParams.set('return', selRet);
               goBtn.href = u.toString();
             }
+            var applyTimer = null;
             function redrawAll() { cols.forEach(function (x) { x(); }); updateGo(); }
             function dt0(k) { return new Date(k + 'T00:00:00'); }
             function dayCol(title, isOut) {
@@ -334,6 +335,8 @@
                     if (isOut) { selDep = k; if (selRet && selRet < selDep) selRet = addDays(selDep, Math.max(1, dayDiff(curRet, curDep))); }
                     else { selRet = k; if (selRet < selDep) selDep = selRet; }
                     redrawAll();
+                    clearTimeout(applyTimer);
+                    applyTimer = setTimeout(function () { if (goBtn.href && (selDep !== curDep || selRet !== curRet)) window.location.href = goBtn.href; }, 1400);
                   });
                   row.appendChild(bt);
                 });

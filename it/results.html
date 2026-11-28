@@ -356,35 +356,100 @@
               var rl2 = JSON.parse(localStorage.getItem('gvtRecentSearches')) || [], hit = rl2.filter(function (r) { return r && r.fc === o && r.tc === d; })[0];
               if (hit) { nmFrom = hit.from || o; nmTo = hit.to || d; }
             } catch (e) {}
-            var sbar = el('form', 'gvt-sbar'), inDep = document.createElement('input'), inRet = document.createElement('input'), fiL = lang === 'fi';
-            inDep.type = inRet.type = 'date'; inDep.min = inRet.min = today; inDep.required = true;
-            function grp() { return el('div', 'gvt-sbar-g'); }
-            function stepper(inp) {
-              var w = el('div', 'gvt-sbar-d'), pv = el('button', '', '\u2039'), nx = el('button', '', '\u203a');
-              pv.type = nx.type = 'button';
-              pv.addEventListener('click', function () { if (inp.value) { var v = addDays(inp.value, -1); if (v >= today) { inp.value = v; fromBar(); } } });
-              nx.addEventListener('click', function () { if (inp.value) { inp.value = addDays(inp.value, 1); fromBar(); } });
-              w.appendChild(inp); w.appendChild(pv); w.appendChild(nx);
-              return w;
-            }
-            var g1 = grp(); g1.appendChild(el('span', 'gvt-sbar-t', curRet ? (fiL ? 'Meno-paluu' : 'Round trip') : (fiL ? 'Menolento' : 'One way')));
-            var g2 = grp();
-            g2.appendChild(el('span', 'gvt-sbar-chip', nmFrom)); g2.appendChild(el('span', 'gvt-sbar-sw', '\u21c4')); g2.appendChild(el('span', 'gvt-sbar-chip', nmTo));
-            var g3 = grp(); g3.appendChild(stepper(inDep)); if (curRet) g3.appendChild(stepper(inRet));
-            var g4 = grp(); g4.appendChild(el('span', 'gvt-sbar-t', pax + ' ' + (fiL ? (pax === 1 ? 'aikuinen' : 'aikuista') : (pax === 1 ? 'adult' : 'adults'))));
+            var sbar = el('form', 'gvt-sbar'), inDep = { value: '' }, inRet = { value: '' }, fiL = lang === 'fi';
+            var g1 = el('div', 'gvt-sbar-g'); g1.appendChild(el('span', 'gvt-sbar-t', curRet ? (fiL ? 'Meno-paluu' : 'Round trip') : (fiL ? 'Menolento' : 'One way')));
+            var g2 = el('div', 'gvt-sbar-g');
+            g2.appendChild(el('span', 'gvt-sbar-chip', nmFrom + ' (' + o + ')')); g2.appendChild(el('span', 'gvt-sbar-sw', '\u21c4')); g2.appendChild(el('span', 'gvt-sbar-chip', nmTo + ' (' + d + ')'));
+            var bDep = el('button', 'gvt-sbar-date'), bRet = el('button', 'gvt-sbar-date');
+            bDep.type = bRet.type = 'button';
+            var g3 = el('div', 'gvt-sbar-g gvt-sbar-dates'); g3.appendChild(bDep); if (curRet) g3.appendChild(bRet);
+            var g4 = el('div', 'gvt-sbar-g'); g4.appendChild(el('span', 'gvt-sbar-t', pax + ' ' + (fiL ? (pax === 1 ? 'aikuinen' : 'aikuista') : (pax === 1 ? 'adult' : 'adults'))));
             var sbtn = el('button', 'gvt-sbar-go', fiL ? 'Etsi' : 'Search'); sbtn.type = 'submit';
-            [g1, g2, g3, g4, sbtn].forEach(function (x) { sbar.appendChild(x); });
-            syncBar = function () { inDep.value = selDep; inRet.value = selRet; };            syncBar();
-            function fromBar() {
-              if (inDep.value) selDep = inDep.value;
-              if (curRet && inRet.value) selRet = inRet.value;
-              if (selRet && selRet < selDep) selRet = selDep;
-              clickedPrice = null; redrawAll();
-              clearTimeout(applyTimer);
-              applyTimer = setTimeout(function () { if (goBtn.href && (selDep !== curDep || selRet !== curRet)) window.location.href = goBtn.href; }, 1400);
+            var cal = el('div', 'gvt-cal'); cal.hidden = true;
+            [g1, g2, g3, g4, sbtn, cal].forEach(function (x) { sbar.appendChild(x); });
+            var openFor = null, viewM = '';
+            function fmtShort(k) { try { var x = dt0(k); return x.toLocaleDateString(lang, { weekday: 'short' }).slice(0, 2) + ' ' + x.getDate() + '.' + (x.getMonth() + 1) + '.'; } catch (e) { return k; } }
+            function loadMonth(m, isOut) {
+              var map = isOut ? mapOut : mapRet, loaded = isOut ? loadedOut : loadedRet;
+              if (loaded[m] || Object.keys(map).some(function (x) { return x.indexOf(m) === 0; })) return;
+              loaded[m] = 1;
+              var q2 = new URLSearchParams({ origin: o, destination: d, currency: cur });
+              if (isOut) { q2.set('departure', m); if (curRet) q2.set('return', curRet.slice(0, 7)); }
+              else { q2.set('departure', curDep.slice(0, 7)); q2.set('return', m); }
+              fetch('/flights.php?' + q2.toString()).then(function (r) { return r.json(); }).then(function (j) {
+                if (j && j.tickets && j.tickets.length) { addTickets(j.tickets); redrawAll(); }
+              }).catch(function () {});
             }
-            inDep.addEventListener('change', fromBar); inRet.addEventListener('change', fromBar);
-            sbar.addEventListener('submit', function (ev) { ev.preventDefault(); clearTimeout(applyTimer); fromBar(); clearTimeout(applyTimer); if (goBtn.href && (selDep !== curDep || selRet !== curRet)) window.location.href = goBtn.href; });
+            function monthShift(m, n) { var x = new Date(m + '-01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return iso(x).slice(0, 7); }
+            function closeCal(apply) {
+              cal.hidden = true; openFor = null; bDep.classList.remove('on'); bRet.classList.remove('on');
+              if (apply && (selDep !== curDep || selRet !== curRet) && goBtn.href) window.location.href = goBtn.href;
+            }
+            function drawCal() {
+              cal.textContent = '';
+              var isOut = openFor === 'dep', map = isOut ? mapOut : mapRet;
+              loadMonth(viewM, isOut); loadMonth(monthShift(viewM, 1), isOut);
+              var vals = [];
+              [viewM, monthShift(viewM, 1)].forEach(function (m) { Object.keys(map).forEach(function (k) { if (k.indexOf(m) === 0) vals.push(map[k]); }); });
+              vals.sort(function (x, y) { return x - y; });
+              var t1 = vals.length ? vals[Math.floor(vals.length / 3)] : 0, t2 = vals.length ? vals[Math.floor(vals.length * 2 / 3)] : 0;
+              var head = el('div', 'gvt-cal-head'), pv = el('button', '', '\u2039'), nx = el('button', '', '\u203a');
+              pv.type = nx.type = 'button';
+              pv.disabled = viewM <= today.slice(0, 7);
+              pv.addEventListener('click', function () { viewM = monthShift(viewM, -1); drawCal(); });
+              nx.addEventListener('click', function () { viewM = monthShift(viewM, 1); drawCal(); });
+              var months = el('div', 'gvt-cal-months');
+              [viewM, monthShift(viewM, 1)].forEach(function (m, mi) {
+                var mc = el('div', 'gvt-cal-m');
+                mc.appendChild(el('h4', '', dt0(m + '-01').toLocaleDateString(lang, { month: 'long', year: 'numeric' })));
+                var grid = el('div', 'gvt-cal-grid'), i;
+                for (i = 0; i < 7; i++) grid.appendChild(el('span', 'gvt-cal-wd', dt0('2024-01-0' + (i + 1)).toLocaleDateString(lang, { weekday: 'narrow' })));
+                var first = dt0(m + '-01'), lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+                for (i = 0; i < lead; i++) grid.appendChild(el('span', 'gvt-cal-e', ''));
+                for (i = 1; i <= dim; i++) (function (day) {
+                  var k = m + '-' + ('0' + day).slice(-2), p = map[k], b = el('button', 'gvt-cal-day', String(day));
+                  b.type = 'button';
+                  var dis = k < today || (!isOut && k < selDep);
+                  if (dis) { b.disabled = true; b.classList.add('off'); }
+                  else if (p) { b.classList.add(p <= t1 ? 'lo' : p <= t2 ? 'mid' : 'hi'); b.title = fmtPrice(p, c); }
+                  if (k === selDep || (!isOut && k === selRet)) b.classList.add('sel');
+                  else if (selRet && k > selDep && k < selRet) b.classList.add('rng');
+                  b.addEventListener('click', function () {
+                    clickedPrice = p || null;
+                    if (isOut) {
+                      selDep = k;
+                      if (curRet && (!selRet || selRet < selDep)) selRet = addDays(selDep, Math.max(1, dayDiff(curRet, curDep)));
+                      redrawAll();
+                      if (curRet) { openFor = 'ret'; bDep.classList.remove('on'); bRet.classList.add('on'); drawCal(); } else closeCal(true);
+                    } else { selRet = k; redrawAll(); closeCal(true); }
+                  });
+                  grid.appendChild(b);
+                })(i);
+                mc.appendChild(grid); months.appendChild(mc);
+              });
+              head.appendChild(pv); head.appendChild(nx);
+              cal.appendChild(head); cal.appendChild(months);
+              var leg = el('div', 'gvt-cal-leg');
+              if (vals.length) {
+                [['lo', vals[0]], ['mid', t1], ['hi', t2]].forEach(function (x) { leg.appendChild(el('span', 'gvt-cal-' + x[0], fmtPrice(x[1], c) + '+')); });
+                leg.appendChild(el('em', '', fiL ? 'Arvioidut hinnat' : 'Estimated prices'));
+              }
+              cal.appendChild(leg);
+            }
+            function openCal(which) {
+              if (openFor === which) return closeCal(false);
+              openFor = which; cal.hidden = false;
+              bDep.classList.toggle('on', which === 'dep'); bRet.classList.toggle('on', which === 'ret');
+              var base = which === 'dep' ? selDep : selRet; viewM = (base || today).slice(0, 7);
+              if (viewM < today.slice(0, 7)) viewM = today.slice(0, 7);
+              drawCal();
+            }
+            bDep.addEventListener('click', function () { openCal('dep'); });
+            bRet.addEventListener('click', function () { openCal('ret'); });
+            document.addEventListener('click', function (ev) { if (openFor && ev.target.isConnected && !sbar.contains(ev.target)) closeCal(true); });
+            syncBar = function () { bDep.textContent = fmtShort(selDep); bRet.textContent = selRet ? fmtShort(selRet) : ''; if (openFor) drawCal(); };
+            syncBar();
+            sbar.addEventListener('submit', function (ev) { ev.preventDefault(); closeCal(true); });
             box.insertBefore(sbar, box.firstChild);
             var barsBox = el('div', 'gvt-bars');
             if (curDep && Object.keys(mapOut).length > 1) barsBox.appendChild(dayCol(T.outLbl, true));

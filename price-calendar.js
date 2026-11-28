@@ -431,6 +431,8 @@
   var lang = document.documentElement.lang || 'en';
   var baseTitle = title ? title.textContent : '';
   var used = 0;
+  track.classList.add('deals-pending');
+  function reveal() { track.classList.remove('deals-pending'); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function currency() { return (typeof currentProfile !== 'undefined' && currentProfile.currency) || 'EUR'; }
   function originCode() {
@@ -457,7 +459,7 @@
       return cheapest(o, d[0], m1).then(function (h) { return h || cheapest(o, d[0], m2); }).then(function (h) { return h ? { code: d[0], name: d[1], date: h.date, price: h.price } : null; });
     })).then(function (all) {
       var res = all.filter(Boolean).sort(function (a, b) { return a.price - b.price; }).slice(0, 8);
-      if (run !== used || res.length < 4) return;
+      if (run !== used || res.length < 4) { reveal(); return; }
       track.textContent = '';
       var sym = symbols[currency()] || currency();
       res.forEach(function (r) {
@@ -483,7 +485,8 @@
       if (title && baseTitle) title.textContent = baseTitle.replace('128', String(Math.floor(res[0].price)));
       window.dispatchEvent(new Event('resize'));
       track.dispatchEvent(new Event('scroll'));
-    });
+      reveal();
+    }).catch(reveal);
   }
-  window.addEventListener('load', function () { setTimeout(load, 4500); });
+  window.addEventListener('load', function () { setTimeout(load, 4500); setTimeout(reveal, 12000); });
 })();

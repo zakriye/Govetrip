@@ -3877,3 +3877,4 @@ body .site-header .acc-menu .acc-danger{color:#b43518!important}
 .gvt-flex-day:hover{border-color:#ff6b5e}
 .gvt-flex-day.is-current{border-color:#122a56;box-shadow:0 0 0 2px #122a5622}
 .gvt-flex-day.is-cheap b{color:#0d8a43}
+.quick-deals.deals-pending{visibility:hidden}

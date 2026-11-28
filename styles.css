@@ -3825,3 +3825,24 @@ body .site-header .acc-menu a,body .site-header .acc-menu button,body .site-head
 body .site-header .acc-menu a:hover,body .site-header .acc-menu button:hover{background:#edf2fb}
 body .site-header .acc-menu .acc-menu-head small{color:#6b6880!important}
 body .site-header .acc-menu .acc-danger{color:#b43518!important}
+.gvt-flights{margin:24px 0 8px}
+.gvt-flights-head{font-size:1.25rem;margin:0 0 12px;color:#122a56}
+.gvt-flights-status{color:#5a6785;padding:18px 0}
+.gvt-flights-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.gvt-flights-bar button{border:1px solid #d5deef;background:#fff;color:#122a56;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.gvt-flights-bar button.is-active{background:#122a56;color:#fff;border-color:#122a56}
+.gvt-flights-direct{margin-left:auto;color:#122a56;font-weight:600;cursor:pointer}
+.gvt-flights-list{display:grid;gap:12px}
+.gvt-flight{display:flex;gap:16px;justify-content:space-between;border:1px solid #d9e2f2;border-radius:16px;padding:16px;background:#fff}
+.gvt-flight-main{flex:1;min-width:0}
+.gvt-flight-air{display:flex;align-items:center;gap:10px;font-weight:700;color:#122a56;margin-bottom:8px}
+.gvt-leg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:4px 0;color:#122a56}
+.gvt-leg-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:#6b7893;min-width:56px}
+.gvt-leg-meta{color:#5a6785;font-size:.9rem}
+.gvt-flight-toggle{background:none;border:0;color:#2d6cff;font-weight:700;padding:6px 0;cursor:pointer}
+.gvt-flight-details{border-top:1px solid #e6ecf7;margin-top:6px;padding-top:8px;color:#34415f;font-size:.92rem}
+.gvt-flight-details p{margin:4px 0}
+.gvt-flights-note{color:#6b7893;font-size:.85rem;margin-top:12px}
+.gvt-flight-buy{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:10px;border-left:1px solid #e6ecf7;padding-left:16px;min-width:140px}
+.gvt-flight-price{font-size:1.5rem;color:#122a56}
+@media(max-width:620px){.gvt-flight{flex-direction:column}.gvt-flight-buy{border-left:0;border-top:1px solid #e6ecf7;padding:12px 0 0;flex-direction:row;justify-content:space-between;align-items:center}}

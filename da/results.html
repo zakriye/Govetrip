@@ -6,11 +6,11 @@
     <title>Søgeresultater | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/da/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang76-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang76-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang76-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang76-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang76-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang77-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang77-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang77-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang77-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang77-20261110" />
   
     <meta property="og:locale" content="da_DK" />
   </head>
@@ -118,12 +118,124 @@
           link.href = queryString ? config.url + '?' + queryString : config.url;
         }
         var ready = ((service === 'flights' || service === 'packages') && origin && dest && out) || ((service === 'hotels' || service === 'stays') && params.get('destination')) || service === 'cars';
-        if (ready && !params.get('stay')) {
+        function goPartner() {
           try { if (window.gvtAccount && window.gvtAccount.recordSearch) window.gvtAccount.recordSearch((origin || '') + ' → ' + (dest || ''), link.href); } catch (e) {}
           window.location.replace(link.href);
+        }
+        if (service === 'flights' && ready && !params.get('stay')) {
+          showFlights(origin, dest, params.get('departure'), back ? params.get('return') : '', parseInt(params.get('travelers'), 10) || 1, currency, goPartner);
+        } else if (ready && !params.get('stay')) {
+          goPartner();
+        }
+        function showFlights(o, d, dep, ret, pax, cur, fallback) {
+          var lang = (document.documentElement.lang || 'en').slice(0, 2);
+          var T = {
+            en: { load: 'Searching flights\u2026', cheapest: 'Cheapest', fastest: 'Fastest', direct: 'Nonstop only', nonstop: 'Nonstop', stop: 'stop', stops: 'stops', deal: 'View deal', details: 'Flight details', hide: 'Hide details', out: 'Outbound', back: 'Return', flight: 'Flight', airline: 'Airline', dur: 'Flight time', note: 'Baggage, fare rules and the final price are shown on the booking partner\u2019s site before you pay. GoVeTrip charges no booking fee.', none: 'No flights match your filters.', head: 'Flights', from: 'from' },
+            fi: { load: 'Haetaan lentoja\u2026', cheapest: 'Halvin', fastest: 'Nopein', direct: 'Vain suorat', nonstop: 'Suora lento', stop: 'v\u00e4lilasku', stops: 'v\u00e4lilaskua', deal: 'N\u00e4yt\u00e4 tarjous', details: 'Lennon tiedot', hide: 'Piilota tiedot', out: 'Meno', back: 'Paluu', flight: 'Lento', airline: 'Lentoyhti\u00f6', dur: 'Lentoaika', note: 'Matkatavarat, lippuehdot ja lopullinen hinta n\u00e4kyv\u00e4t varauskumppanin sivulla ennen maksamista. GoVeTrip ei veloita varausmaksua.', none: 'Suodattimiin sopivia lentoja ei l\u00f6ytynyt.', head: 'Lennot', from: 'alk.' }
+          }[lang] || null;
+          if (!T) T = { load: 'Searching flights\u2026' };
+          var en = { cheapest: 'Cheapest', fastest: 'Fastest', direct: 'Nonstop only', nonstop: 'Nonstop', stop: 'stop', stops: 'stops', deal: 'View deal', details: 'Flight details', hide: 'Hide details', out: 'Outbound', back: 'Return', flight: 'Flight', airline: 'Airline', dur: 'Flight time', note: 'Baggage, fare rules and the final price are shown on the booking partner\u2019s site before you pay. GoVeTrip charges no booking fee.', none: 'No flights match your filters.', head: 'Flights', from: 'from' };
+          Object.keys(en).forEach(function (k) { if (!T[k]) T[k] = en[k]; });
+          var names = { AY: 'Finnair', DY: 'Norwegian', D8: 'Norwegian Air Sweden', SK: 'SAS', LH: 'Lufthansa', KL: 'KLM', AF: 'Air France', BA: 'British Airways', FR: 'Ryanair', U2: 'easyJet', W6: 'Wizz Air', VY: 'Vueling', IB: 'Iberia', TP: 'TAP Air Portugal', LX: 'SWISS', OS: 'Austrian', SN: 'Brussels Airlines', LO: 'LOT Polish', TK: 'Turkish Airlines', EK: 'Emirates', QR: 'Qatar Airways', EY: 'Etihad', AZ: 'ITA Airways', EI: 'Aer Lingus', FI: 'Icelandair', BT: 'airBaltic', DL: 'Delta', UA: 'United', AA: 'American', AC: 'Air Canada', QF: 'Qantas', SQ: 'Singapore Airlines', TG: 'Thai Airways', CX: 'Cathay Pacific', JL: 'Japan Airlines', NH: 'ANA', KE: 'Korean Air', OZ: 'Asiana', LS: 'Jet2', TO: 'Transavia', HV: 'Transavia', PC: 'Pegasus', A3: 'Aegean', SU: 'Aeroflot', VS: 'Virgin Atlantic', B6: 'JetBlue', WN: 'Southwest', NK: 'Spirit', F9: 'Frontier', AS: 'Alaska', WS: 'WestJet', FZ: 'flydubai', G9: 'Air Arabia', ET: 'Ethiopian', MS: 'EgyptAir', JQ: 'Jetstar', VA: 'Virgin Australia', NZ: 'Air New Zealand', CA: 'Air China', MU: 'China Eastern', CZ: 'China Southern', AI: 'Air India', '6E': 'IndiGo', PR: 'Philippine Airlines', MH: 'Malaysia Airlines', GA: 'Garuda', VN: 'Vietnam Airlines' };
+          var main = document.querySelector('.results-card');
+          var options = document.querySelector('.result-options');
+          var box = document.createElement('div');
+          box.className = 'gvt-flights';
+          var status = document.createElement('p');
+          status.className = 'gvt-flights-status';
+          status.textContent = T.load;
+          box.appendChild(status);
+          options.parentNode.insertBefore(box, options);
+          options.style.display = 'none';
+          var done = false;
+          function bail() { if (!done) { done = true; fallback(); } }
+          var timer = setTimeout(bail, 9000);
+          var q = new URLSearchParams({ origin: o, destination: d, departure: dep, currency: cur });
+          if (ret) q.set('return', ret);
+          fetch('/flights.php?' + q.toString()).then(function (r) { return r.json(); }).then(function (j) {
+            if (done) return;
+            clearTimeout(timer);
+            if (!j || !j.success || !j.tickets || !j.tickets.length) return bail();
+            done = true;
+            render(j.tickets, j.currency || cur);
+          }).catch(bail);
+
+          function fmtPrice(v, c) {
+            try { return new Intl.NumberFormat(lang, { style: 'currency', currency: c.toUpperCase(), maximumFractionDigits: 0 }).format(v); } catch (e) { return Math.round(v) + ' ' + c.toUpperCase(); }
+          }
+          function fmtDate(iso) {
+            try { return new Date(iso.slice(0, 10) + 'T00:00:00').toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return iso.slice(0, 10); }
+          }
+          function fmtDur(m) { return m > 0 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : ''; }
+          function stopsText(n) { return n === 0 ? T.nonstop : n + ' ' + (n === 1 ? T.stop : T.stops); }
+          function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+          function dealLink(t) {
+            var target = 'https://www.aviasales.com/search/' + o + dm(t.departure.slice(0, 10)) + d + (t.return ? dm(t.return.slice(0, 10)) : '') + pax + '?currency=' + cur;
+            return 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
+          }
+          function leg(label, from, to, iso, dur, stops) {
+            var row = el('div', 'gvt-leg');
+            row.appendChild(el('span', 'gvt-leg-label', label));
+            row.appendChild(el('strong', 'gvt-leg-time', iso.slice(11, 16) + ' ' + from));
+            row.appendChild(el('span', 'gvt-leg-arrow', '\u2192 ' + to));
+            row.appendChild(el('span', 'gvt-leg-meta', fmtDate(iso) + ' \u00b7 ' + stopsText(stops) + (dur ? ' \u00b7 ' + fmtDur(dur) : '')));
+            return row;
+          }
+          function render(all, c) {
+            box.textContent = '';
+            var sort = 'price', directOnly = false;
+            var bar = el('div', 'gvt-flights-bar');
+            var b1 = el('button', 'is-active', T.cheapest), b2 = el('button', '', T.fastest);
+            b1.type = b2.type = 'button';
+            var lab = el('label', 'gvt-flights-direct'), cb = document.createElement('input');
+            cb.type = 'checkbox'; lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + T.direct));
+            bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(lab);
+            var list = el('div', 'gvt-flights-list');
+            box.appendChild(el('h2', 'gvt-flights-head', T.head + ' ' + o + ' \u2192 ' + d));
+            box.appendChild(bar); box.appendChild(list); box.appendChild(el('p', 'gvt-flights-note', T.note));
+            function draw() {
+              list.textContent = '';
+              var rows = all.filter(function (t) { return !directOnly || (t.transfers === 0 && (!t.return || t.returnTransfers === 0)); });
+              rows.sort(function (a, b) { return sort === 'price' ? a.price - b.price : ((a.durationTo + a.durationBack) || 1e9) - ((b.durationTo + b.durationBack) || 1e9) || a.price - b.price; });
+              if (!rows.length) { list.appendChild(el('p', 'gvt-flights-status', T.none)); return; }
+              rows.forEach(function (t) {
+                var card = el('article', 'gvt-flight');
+                var left = el('div', 'gvt-flight-main');
+                var air = el('div', 'gvt-flight-air');
+                var logo = document.createElement('img');
+                logo.src = 'https://pics.avs.io/99/36/' + encodeURIComponent(t.airline) + '.png'; logo.alt = ''; logo.width = 66; logo.height = 24; logo.loading = 'lazy';
+                logo.addEventListener('error', function () { logo.remove(); }, { once: true });
+                air.appendChild(logo); air.appendChild(el('span', '', names[t.airline] || t.airline));
+                left.appendChild(air);
+                left.appendChild(leg(T.out, t.originAirport, t.destinationAirport, t.departure, t.durationTo, t.transfers));
+                if (t.return) left.appendChild(leg(T.back, t.destinationAirport, t.originAirport, t.return, t.durationBack, t.returnTransfers));
+                var det = el('div', 'gvt-flight-details');
+                det.hidden = true;
+                det.appendChild(el('p', '', T.airline + ': ' + (names[t.airline] || t.airline) + (t.flight ? ' \u00b7 ' + T.flight + ' ' + t.airline + t.flight : '')));
+                det.appendChild(el('p', '', T.out + ': ' + t.originAirport + ' ' + t.departure.slice(11, 16) + ', ' + fmtDate(t.departure) + ' \u00b7 ' + T.dur + ' ' + fmtDur(t.durationTo) + ' \u00b7 ' + stopsText(t.transfers)));
+                if (t.return) det.appendChild(el('p', '', T.back + ': ' + t.destinationAirport + ' ' + t.return.slice(11, 16) + ', ' + fmtDate(t.return) + ' \u00b7 ' + T.dur + ' ' + fmtDur(t.durationBack) + ' \u00b7 ' + stopsText(t.returnTransfers)));
+                det.appendChild(el('p', 'gvt-flights-note', T.note));
+                var tog = el('button', 'gvt-flight-toggle', T.details);
+                tog.type = 'button';
+                tog.addEventListener('click', function () { det.hidden = !det.hidden; tog.textContent = det.hidden ? T.details : T.hide; });
+                left.appendChild(tog); left.appendChild(det);
+                var right = el('div', 'gvt-flight-buy');
+                right.appendChild(el('strong', 'gvt-flight-price', fmtPrice(t.price, c)));
+                var a = el('a', 'btn btn-primary', T.deal);
+                a.href = dealLink(t); a.target = '_blank'; a.rel = 'sponsored noopener';
+                right.appendChild(a);
+                card.appendChild(left); card.appendChild(right);
+                list.appendChild(card);
+              });
+            }
+            b1.addEventListener('click', function () { sort = 'price'; b1.className = 'is-active'; b2.className = ''; draw(); });
+            b2.addEventListener('click', function () { sort = 'time'; b2.className = 'is-active'; b1.className = ''; draw(); });
+            cb.addEventListener('change', function () { directOnly = cb.checked; draw(); });
+            draw();
+          }
         }
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang76-20261110"></script>
+  <script src="/app.js?v=lang77-20261110"></script>
 </html>

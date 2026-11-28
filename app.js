@@ -1748,7 +1748,7 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
     HEL: 'Helsinki', STO: 'Stockholm', OSL: 'Oslo', CPH: 'Copenhagen', BER: 'Berlin', VIE: 'Vienna', ZRH: 'Zurich',
     PAR: 'Paris', MAD: 'Madrid', ROM: 'Rome', AMS: 'Amsterdam', BRU: 'Brussels', WAW: 'Warsaw', LIS: 'Lisbon',
     LON: 'London', DUB: 'Dublin', TLL: 'Tallinn', RIX: 'Riga', PRG: 'Prague', BUD: 'Budapest', ATH: 'Athens',
-    IST: 'Istanbul', NYC: 'New York', CHI: 'Chicago', LAX: 'Los Angeles', DEN: 'Denver', YTO: 'Toronto',
+    IST: 'Istanbul', DXB: 'Dubai', BCN: 'Barcelona', BKK: 'Bangkok', NYC: 'New York', CHI: 'Chicago', LAX: 'Los Angeles', DEN: 'Denver', YTO: 'Toronto',
     SYD: 'Sydney', MEL: 'Melbourne', BNE: 'Brisbane', PER: 'Perth', ADL: 'Adelaide'
   };
   var LANG = { fi: 'HEL', sv: 'STO', no: 'OSL', da: 'CPH', de: 'BER', fr: 'PAR', es: 'MAD', it: 'ROM', nl: 'AMS', pl: 'WAW', pt: 'LIS' };
@@ -1765,6 +1765,21 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
   }
   function run() {
     var o = origin(), on = NAMES[o];
+    var US = ['NYC', 'CHI', 'LAX', 'DEN', 'YTO'], AU = ['SYD', 'MEL', 'BNE', 'PER', 'ADL'], UK = ['LON', 'DUB'];
+    var set = US.indexOf(o) > -1 ? ['LON', 'PAR', 'ROM', 'BCN', 'ATH', 'DXB', 'IST'] :
+      AU.indexOf(o) > -1 ? ['BKK', 'DXB', 'LON', 'ROM', 'PAR', 'ATH', 'NYC'] :
+      UK.indexOf(o) > -1 ? ['BCN', 'PAR', 'ROM', 'AMS', 'ATH', 'DXB', 'NYC'] : null;
+    if (set) {
+      var tiles = document.querySelectorAll('.city-tile:not(.city-all)');
+      set.forEach(function (code, i) {
+        var a = tiles[i]; if (!a) return;
+        var nm = NAMES[code] || code;
+        a.setAttribute('href', 'results.html?service=flights&from=' + o + '&to=' + code + '&tripType=round&travelers=1');
+        var th = a.querySelector('.city-thumb'); if (th) th.style.backgroundImage = "url('/assets/cities/" + code + ".jpg')";
+        var st = a.querySelector('strong'); if (st) st.textContent = nm;
+      });
+      if (tiles[set.length]) tiles[set.length].style.display = 'none';
+    }
     document.querySelectorAll('.city-tile[href*="from="]').forEach(function (a) {
       var h = a.getAttribute('href').replace(/from=[^&]*/, 'from=' + o);
       a.setAttribute('href', h);

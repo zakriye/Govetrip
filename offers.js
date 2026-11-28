@@ -42,8 +42,13 @@
     var dates = tripDates(hit), dep = dates.depart, ret = dates.ret;
     var dm = function (x) { return pad(x.getDate()) + pad(x.getMonth() + 1); };
     var target = 'https://www.aviasales.com/search/' + o + dm(dep) + d + dm(ret) + '1?currency=' + cur().toLowerCase();
-    var a = document.createElement('a'); a.className = 'go-card'; a.target = '_blank'; a.rel = 'sponsored noopener';
-    a.href = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
+    var a = document.createElement('a'); a.className = 'go-card';
+    if (packageSearch) {
+      a.target = '_blank'; a.rel = 'sponsored noopener';
+      a.href = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
+    } else {
+      a.href = 'results.html?service=flights&from=' + o + '&to=' + d + '&departure=' + dateKey(dep) + '&return=' + dateKey(ret) + '&tripType=round&travelers=1&currency=' + cur();
+    }
     var label = lang() === 'fi' ? (fi[name] || name) : name;
     a.innerHTML = '<img loading="lazy" alt="" src="https://photo.hotellook.com/static/cities/480x320/' + d + '.auto"><div class="go-body"><h3></h3><p></p><strong></strong></div>';
     a.querySelector('h3').textContent = label;

@@ -1249,7 +1249,13 @@ function initSearch() {
       const back = returnDate && tripType === 'round' ? dm(returnDate) : '';
       const target = 'https://www.aviasales.com/search/' + o + dm(departure) + d + back + (parseInt(travelers, 10) || 1) + '?currency=' + currentProfile.currency.toLowerCase();
       try { window.gvtAccount && window.gvtAccount.recordSearch(o + ' → ' + d + ' · ' + departure, target); } catch (e) {}
-      window.location.href = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
+      if (tripType === 'multi-city') {
+        window.location.href = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
+        return;
+      }
+      const rp = new URLSearchParams({ service: 'flights', from: o, to: d, departure, tripType, travelers, currency: currentProfile.currency });
+      if (returnDate && tripType === 'round') rp.set('return', returnDate);
+      window.location.href = 'results.html?' + rp.toString();
     });  });
 }
 
@@ -1385,9 +1391,9 @@ function initFlightDealLinks() {
     returning.setDate(returning.getDate() + 7);
     const currency = (typeof currentProfile !== 'undefined' && currentProfile.currency) || 'EUR';
     const searchUrl = `https://www.aviasales.com/search/${origin}${formatPartnerDate(departure)}${destination}${formatPartnerDate(returning)}1?currency=${currency.toLowerCase()}`;
-    link.href = `https://aviasales.tpm.lv/kG8FZBWw?u=${encodeURIComponent(searchUrl)}`;
-    link.target = '_blank';
-    link.rel = 'sponsored noopener';
+    link.href = `results.html?service=flights&from=${origin}&to=${destination}&departure=${formatDateInput(departure)}&return=${formatDateInput(returning)}&tripType=round&travelers=1&currency=${currency}`;
+    link.removeAttribute('target');
+    link.rel = 'noopener';
   });
 }
 

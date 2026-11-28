@@ -378,6 +378,10 @@
       return;
     }
     try { if (window.gvtAccount) window.gvtAccount.recordSearch(state.from + ' → ' + state.to + ' · ' + state.depart + (oneway() ? '' : ' – ' + state.ret), '/#priceCalendar'); } catch (x) {}
+    if (!pax.children && !pax.infants && pax.cabin === '') {
+      window.location.href = 'results.html?service=flights&from=' + state.from + '&to=' + state.to + '&departure=' + state.depart + (oneway() ? '&tripType=oneway' : '&return=' + state.ret + '&tripType=round') + '&travelers=' + pax.adults + '&currency=' + currency();
+      return;
+    }
     var w = null;
     try { w = window.open(url, '_blank'); } catch (x) {}
     if (!w) window.location.href = url;

@@ -38,7 +38,7 @@
       var box = document.createElement('div'); box.className = 'ex-pop';
       var h = document.createElement('strong'); h.textContent = name;
       var p = document.createElement('span'); p.textContent = fmt(dep) + ' \u25B8 ' + fmt(ret);
-      var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'sponsored noopener'; a.textContent = tr('from ', 'alk. ') + price + ' \u2192';
+      var a = document.createElement('a'); a.href = resUrl(origin, r.code, dep, ret); a.textContent = tr('from ', 'alk. ') + price + ' \u2192';
       box.appendChild(h); box.appendChild(p); box.appendChild(a);
       m.bindPopup(box, { closeButton: false, offset: [0, -6] }).addTo(layer);
       pins[r.code] = m; pts.push(pos);
@@ -54,6 +54,8 @@
   }
   function hoverPin(code, on) { var m = pins[code]; if (m && m._icon) m._icon.classList.toggle('ex-hot', on); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function resUrl(o, d, dep, ret) { return 'results.html?service=flights&from=' + o + '&to=' + d + '&departure=' + iso(dep) + '&return=' + iso(ret) + '&tripType=round&travelers=1&currency=' + cur(); }
   function lang() { return document.documentElement.lang || 'en'; }
   function tr(en, fi) {
     if (lang() === 'fi') return fi;
@@ -92,9 +94,7 @@
       a.className = 'ex-card ex-card-fallback';
       var datePart = function (date) { return pad(date.getDate()) + pad(date.getMonth() + 1); };
       var searchUrl = 'https://www.aviasales.com/search/' + origin + datePart(departure) + d[0] + datePart(returnDate) + '1?currency=' + cur().toLowerCase();
-      a.href = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(searchUrl);
-      a.target = '_blank';
-      a.rel = 'sponsored noopener';
+      a.href = resUrl(origin, d[0], departure, returnDate);
       var image = document.createElement('img');
       image.src = 'https://photo.hotellook.com/static/cities/480x320/' + d[0] + '.auto';
       image.alt = '';
@@ -123,8 +123,8 @@
     filtered.forEach(function (r) {
       var dep = new Date(r.date + 'T00:00:00'), ret = new Date(dep.getTime() + (+len.value) * 864e5), dm = function (x) { return pad(x.getDate()) + pad(x.getMonth() + 1); };
       var target = 'https://www.aviasales.com/search/' + origin + dm(dep) + r.code + dm(ret) + '1?currency=' + cur().toLowerCase();
-      var a = document.createElement('a'); a.className = 'ex-card'; a.target = '_blank'; a.rel = 'sponsored noopener';
-      a.href = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
+      var a = document.createElement('a'); a.className = 'ex-card';
+      a.href = resUrl(origin, r.code, dep, ret);
       a.innerHTML = '<img loading="lazy" alt="" src="https://photo.hotellook.com/static/cities/480x320/' + r.code + '.auto"><div><h3></h3><p></p><strong></strong></div>';
       a.querySelector('h3').textContent = lang() === 'fi' ? (fi[r.name] || r.name) : r.name;
       a.querySelector('p').textContent = fmt(dep) + ' ▸ ' + fmt(ret);

@@ -6,11 +6,11 @@
     <title>Search results | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang82-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang82-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang82-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang82-20261110" />
-<link rel="stylesheet" href="styles.css?v=lang82-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang83-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang83-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang83-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang83-20261110" />
+<link rel="stylesheet" href="styles.css?v=lang83-20261110" />
   </head>
   <body>
     <header class="site-header"><div class="container nav-shell">
@@ -145,6 +145,7 @@
           box.appendChild(status);
           options.parentNode.insertBefore(box, options);
           options.style.display = 'none';
+          var sumEl = document.getElementById('resultsSummary');
           var done = false;
           function bail() { if (!done) { done = true; fallback(); } }
           var timer = setTimeout(bail, 9000);
@@ -155,6 +156,7 @@
             clearTimeout(timer);
             if (!j || !j.success || !j.tickets || !j.tickets.length) return bail();
             done = true;
+            if (sumEl) sumEl.style.display = 'none';
             render(j.tickets, j.currency || cur);
           }).catch(bail);
 
@@ -261,7 +263,7 @@
             box.appendChild(bar);
             var meta = el('div', 'gvt-flights-meta');
             meta.appendChild(count); meta.appendChild(sortWrap);
-            box.appendChild(meta); box.appendChild(list); box.appendChild(el('p', 'gvt-flights-note', T.note));
+            box.appendChild(meta); box.appendChild(list);
             function draw() {
               list.textContent = '';
               var sk = Object.keys(stopSel), ak = Object.keys(airSel);
@@ -309,5 +311,5 @@
       })();
     </script>
   </body>
-  <script src="app.js?v=lang82-20261110"></script>
+  <script src="app.js?v=lang83-20261110"></script>
 </html>

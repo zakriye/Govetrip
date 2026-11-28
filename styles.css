@@ -4022,3 +4022,5 @@ body:has(.results-card) .results-card .result-summary{display:none}
 .gvt-trip{left:0;right:auto;width:200px;padding:6px}
 .gvt-trip-o{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#152f58;font:600 .9rem inherit;font-family:inherit;text-align:left;cursor:pointer}
 .gvt-trip-o:hover,.gvt-trip-o.on{background:#eee9f8}
+
+@media (max-width:800px){.gvt-layout{grid-template-columns:minmax(0,1fr);gap:14px}.gvt-side{position:static}.gvt-sbar{position:static}}

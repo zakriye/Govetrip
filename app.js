@@ -1609,18 +1609,25 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
       pt: ['Compare voos, hotéis e aluguer de carros', 'Disponível em 12 idiomas']
     };
     const lg = L[(document.documentElement.lang || 'en').slice(0, 2).toLowerCase()] || L.en;
+    const SV = {
+      en: ['Flights', 'Hotels', 'Car rentals'], fi: ['Lennot', 'Hotellit', 'Autovuokraus'], sv: ['Flyg', 'Hotell', 'Hyrbilar'],
+      no: ['Fly', 'Hoteller', 'Leiebiler'], da: ['Fly', 'Hoteller', 'Lejebiler'], de: ['Flüge', 'Hotels', 'Mietwagen'],
+      fr: ['Vols', 'Hôtels', 'Voitures'], es: ['Vuelos', 'Hoteles', 'Coches'], it: ['Voli', 'Hotel', 'Auto'],
+      nl: ['Vluchten', 'Hotels', 'Autohuur'], pl: ['Loty', 'Hotele', 'Auta'], pt: ['Voos', 'Hotéis', 'Carros']
+    };
+    const sv = SV[(document.documentElement.lang || 'en').slice(0, 2).toLowerCase()] || SV.en;
     const showSplash = () => {
     if (document.querySelector('.gvt-splash')) return;
     const splash = document.createElement('div');
     splash.className = 'gvt-splash';
     splash.setAttribute('aria-hidden', 'true');
-    splash.innerHTML = '<div class="gvt-splash-inner"><img class="gvt-splash-emblem" src="/assets/splash-emblem-dark.png" alt="">'
-      + '<div class="gvt-splash-title">GoVeTrip</div>'
-      + '<div class="gvt-splash-tag">' + lg[0] + '</div>'
-      + '<div class="gvt-splash-pill">' + lg[1] + '</div>'
-      + '<img class="gvt-splash-flags" src="/assets/splash-flags.png" alt=""></div>'
-      + '<div class="gvt-splash-plane"><span class="gvt-splash-trail"></span>'
-      + '<svg viewBox="0 0 24 24" width="46" height="46"><path fill="#ffffff" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>';
+    splash.innerHTML = '<div class="gvt-splash-inner"><img class="gvt-splash-logo" src="/assets/gvt-splash-logo.png" width="340" height="91" alt="">'
+      + '<div class="gvt-splash-tag">' + lg[0] + '</div></div>'
+      + '<div class="gvt-splash-bottom"><div class="gvt-splash-services">'
+      + '<div><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>' + sv[0] + '</div>'
+      + '<div><svg viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="10.5" r="1.6"/></svg>' + sv[1] + '</div>'
+      + '<div><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4z"/><circle cx="8" cy="17.5" r=".6"/><circle cx="16" cy="17.5" r=".6"/></svg>' + sv[2] + '</div></div>'
+      + '<div class="gvt-splash-bar"><i></i></div></div>';
     document.documentElement.appendChild(splash);
     document.documentElement.classList.add('gvt-splashing');
     const done = () => {

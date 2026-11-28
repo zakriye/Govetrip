@@ -3929,3 +3929,20 @@ body .site-header .acc-menu .acc-danger{color:#b43518!important}
 .gvt-bars-body .gvt-bar span{display:block;text-align:center}
 .gvt-recent{margin-top:14px}.gvt-recent h3{margin:0 0 8px;font-size:.95rem}.gvt-recent-row{display:flex;gap:10px;flex-wrap:wrap}.gvt-recent-card{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid #dee6f2;border-radius:12px;background:#f7f9fd;text-decoration:none;color:#122a56;min-width:170px}.gvt-recent-card:hover{border-color:#2f62b3}.gvt-recent-card span{font-size:.8rem;color:#5a6a85}
 .pc-direct{display:flex;align-items:center;gap:4px;font-weight:700;color:#1d3e73;font-size:.9rem;cursor:pointer}
+
+/* results layout v2: wide, Momondo-like */
+body:has(.results-card) .results-card{max-width:1240px;background:transparent;border:0;box-shadow:none;padding:0 8px}
+body:has(.results-card) .results-card .result-summary{display:none}
+.gvt-bars{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:18px 20px;border-radius:18px}
+.gvt-bars-col{min-width:0}
+.gvt-bars-body .gvt-bars-row{min-width:0;overflow:hidden}
+.gvt-bars-body .gvt-bar{min-height:130px}
+.gvt-layout{grid-template-columns:290px minmax(0,1fr);gap:22px}
+.gvt-flight{padding:0;border-radius:14px;overflow:hidden;gap:0;border-color:#d9e2f2;box-shadow:0 1px 3px rgba(18,42,86,.08)}
+.gvt-flight:hover{box-shadow:0 6px 18px rgba(18,42,86,.14)}
+.gvt-flight-main{padding:16px 20px}
+.gvt-flight-buy{min-width:190px;padding:16px 20px;background:#fafcff;align-items:center;text-align:center}
+.gvt-flight-price{font-size:1.9rem;font-weight:700;letter-spacing:-.5px}
+.gvt-flight-buy a,.gvt-flight-buy .btn{width:100%;text-align:center;border-radius:8px;padding:12px 16px;font-weight:700;background:#e8472f;color:#fff}
+.gvt-tab{padding:14px 18px}
+@media(max-width:800px){.gvt-bars{grid-template-columns:minmax(0,1fr)}.gvt-flight-buy{min-width:0;width:100%}}

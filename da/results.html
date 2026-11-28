@@ -6,11 +6,11 @@
     <title>Søgeresultater | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/da/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang97-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang97-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang97-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang97-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang97-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang100-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang100-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang100-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang100-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang100-20261110" />
   
     <meta property="og:locale" content="da_DK" />
   </head>
@@ -275,7 +275,9 @@
             addTickets(all);
             var goBox = el('div', 'gvt-bars-go'), goPrice = el('div', 'gvt-bars-go-price'), goBtn = el('a', 'gvt-bars-go-btn', T.goDay);
             goBox.appendChild(goPrice); goBox.appendChild(goBtn); goBox.hidden = true;
+            var syncBar = null;
             function updateGo() {
+              if (syncBar) syncBar();
               var changed = selDep !== curDep || selRet !== curRet;
               goBox.hidden = !changed;
               if (!changed) return;
@@ -349,6 +351,34 @@
               cols.push(draw2); draw2();
               return wrap;
             }
+            var nmFrom = o, nmTo = d;
+            try {
+              var rl2 = JSON.parse(localStorage.getItem('gvtRecentSearches')) || [], hit = rl2.filter(function (r) { return r && r.fc === o && r.tc === d; })[0];
+              if (hit) { nmFrom = hit.from || o; nmTo = hit.to || d; }
+            } catch (e) {}
+            var sbar = el('form', 'gvt-sbar'), inDep = document.createElement('input'), inRet = document.createElement('input');
+            inDep.type = inRet.type = 'date'; inDep.min = inRet.min = today; inDep.required = true;
+            [['gvt-sbar-f', nmFrom + ' (' + o + ')'], ['gvt-sbar-f', nmTo + ' (' + d + ')']].forEach(function (x, ix) {
+              if (ix === 1) sbar.appendChild(el('span', 'gvt-sbar-sw', '\u21c4'));
+              sbar.appendChild(el('span', x[0], x[1]));
+            });
+            sbar.appendChild(inDep);
+            if (curRet) sbar.appendChild(inRet);
+            sbar.appendChild(el('span', 'gvt-sbar-f', pax + ' \u{1F464}'));
+            var sbtn = el('button', 'gvt-sbar-go', '\u2315'); sbtn.type = 'submit'; sbar.appendChild(sbtn);
+            syncBar = function () { inDep.value = selDep; inRet.value = selRet; };
+            syncBar();
+            function fromBar() {
+              if (inDep.value) selDep = inDep.value;
+              if (curRet && inRet.value) selRet = inRet.value;
+              if (selRet && selRet < selDep) selRet = selDep;
+              clickedPrice = null; redrawAll();
+              clearTimeout(applyTimer);
+              applyTimer = setTimeout(function () { if (goBtn.href && (selDep !== curDep || selRet !== curRet)) window.location.href = goBtn.href; }, 1400);
+            }
+            inDep.addEventListener('change', fromBar); inRet.addEventListener('change', fromBar);
+            sbar.addEventListener('submit', function (ev) { ev.preventDefault(); clearTimeout(applyTimer); fromBar(); clearTimeout(applyTimer); if (goBtn.href && (selDep !== curDep || selRet !== curRet)) window.location.href = goBtn.href; });
+            box.insertBefore(sbar, box.firstChild);
             var barsBox = el('div', 'gvt-bars');
             if (curDep && Object.keys(mapOut).length > 1) barsBox.appendChild(dayCol(T.outLbl, true));
             if (curRet && Object.keys(mapRet).length > 1) barsBox.appendChild(dayCol(T.retLbl, false));
@@ -412,5 +442,5 @@
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang97-20261110"></script>
+  <script src="/app.js?v=lang100-20261110"></script>
 </html>

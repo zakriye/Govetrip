@@ -344,6 +344,50 @@
       .then(function (items) { if (items.length) { state[key] = items[0].code; input.value = items[0].name + ' (' + items[0].code + ')'; } })
       .catch(function () {});
   }
+  var RK = 'gvtRecentSearches';
+  var directBox = null;
+  (function () {
+    var trip = document.querySelector('#priceCalendar .pc-trip');
+    if (!trip) return;
+    var dl = { fi: 'Vain suorat lennot', sv: 'Endast direktflyg', da: 'Kun direkte fly', de: 'Nur Direktfl\u00fcge', fr: 'Vols directs uniquement', es: 'Solo vuelos directos', it: 'Solo voli diretti', pt: 'Apenas voos diretos' };
+    var lg = (document.documentElement.lang || 'en').slice(0, 2);
+    var lb = document.createElement('label'); lb.className = 'pc-direct';
+    directBox = document.createElement('input'); directBox.type = 'checkbox';
+    lb.appendChild(directBox); lb.appendChild(document.createTextNode(' ' + (dl[lg] || 'Nonstop only')));
+    trip.appendChild(lb);
+  })();
+  function readRecent() {
+    var today = new Date().toISOString().slice(0, 10);
+    try { return (JSON.parse(localStorage.getItem(RK)) || []).filter(function (r) { return r && r.depart >= today && r.url; }); } catch (x) { return []; }
+  }
+  function saveRecent(url) {
+    try {
+      var rec = { from: fromInput.value.replace(/\s*\(.*\)$/, ''), to: toInput.value.replace(/\s*\(.*\)$/, ''), fc: state.from, tc: state.to, depart: state.depart, ret: oneway() ? '' : state.ret, pax: pax.adults, url: url };
+      var list = readRecent().filter(function (r) { return !(r.fc === rec.fc && r.tc === rec.tc && r.depart === rec.depart && r.ret === rec.ret); });
+      list.unshift(rec);
+      localStorage.setItem(RK, JSON.stringify(list.slice(0, 4)));
+    } catch (x) {}
+  }
+  function renderRecent() {
+    var host = document.getElementById('priceCalendar'), list = readRecent();
+    var old = document.getElementById('gvtRecent');
+    if (old) old.remove();
+    if (!host || !list.length) return;
+    var lang = (document.documentElement.lang || 'en').slice(0, 2);
+    var titles = { fi: '\u00c4skett\u00e4iset hakusi', en: 'Your recent searches', sv: 'Dina senaste s\u00f6kningar', da: 'Dine seneste s\u00f8gninger', de: 'Deine letzten Suchen', fr: 'Vos recherches r\u00e9centes', es: 'Tus b\u00fasquedas recientes', it: 'Le tue ricerche recenti', pt: 'As tuas pesquisas recentes' };
+    function fd(s) { try { return new Date(s + 'T00:00:00').toLocaleDateString(lang, { day: 'numeric', month: 'short' }); } catch (x) { return s; } }
+    var box = document.createElement('div'); box.id = 'gvtRecent'; box.className = 'gvt-recent';
+    var h = document.createElement('h3'); h.textContent = titles[lang] || titles.en; box.appendChild(h);
+    var row = document.createElement('div'); row.className = 'gvt-recent-row';
+    list.forEach(function (r) {
+      var a = document.createElement('a'); a.href = r.url; a.className = 'gvt-recent-card';
+      var t = document.createElement('strong'); t.textContent = r.from + ' \u2192 ' + r.to;
+      var d = document.createElement('span'); d.textContent = fd(r.depart) + (r.ret ? ' \u2013 ' + fd(r.ret) : '') + ' \u00b7 ' + r.pax;
+      a.appendChild(t); a.appendChild(d); row.appendChild(a);
+    });
+    box.appendChild(row); host.appendChild(box);
+  }
+  renderRecent();
   function submitSearch(e) {
     if (e) e.preventDefault();
     hidePackageResults();
@@ -379,7 +423,9 @@
     }
     try { if (window.gvtAccount) window.gvtAccount.recordSearch(state.from + ' → ' + state.to + ' · ' + state.depart + (oneway() ? '' : ' – ' + state.ret), '/#priceCalendar'); } catch (x) {}
     if (!pax.children && !pax.infants && pax.cabin === '') {
-      window.location.href = 'results.html?service=flights&from=' + state.from + '&to=' + state.to + '&departure=' + state.depart + (oneway() ? '&tripType=oneway' : '&return=' + state.ret + '&tripType=round') + '&travelers=' + pax.adults + '&currency=' + currency();
+      var resUrl = 'results.html?service=flights&from=' + state.from + '&to=' + state.to + '&departure=' + state.depart + (oneway() ? '&tripType=oneway' : '&return=' + state.ret + '&tripType=round') + '&travelers=' + pax.adults + '&currency=' + currency() + (directBox && directBox.checked ? '&direct=1' : '');
+      saveRecent(resUrl);
+      window.location.href = resUrl;
       return;
     }
     var w = null;
@@ -467,7 +513,7 @@
         var name = lang === 'fi' ? (fiNames[r.name] || r.name) : r.name;
         var a = document.createElement('a');
         a.className = 'quick-deal live-deal';
-        a.href = 'results.html?service=flights&from=' + encodeURIComponent(o) + '&to=' + encodeURIComponent(r.name) + '&tripType=round&travelers=1';
+        a.href = 'results.html?service=flights&from=' + encodeURIComponent(o) + '&to=' + encodeURIComponent(r.name) + '&departure=' + r.date + '&return=' + new Date(Date.parse(r.date + 'T00:00:00Z') + 7 * 864e5).toISOString().slice(0, 10) + '&tripType=round&travelers=1&currency=' + currency();
         var img = document.createElement('img');
         img.src = 'https://photo.hotellook.com/static/cities/480x320/' + r.code + '.auto';
         img.alt = ''; img.loading = 'lazy'; img.width = 240; img.height = 160;

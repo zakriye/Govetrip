@@ -3927,3 +3927,5 @@ body .site-header .acc-menu .acc-danger{color:#b43518!important}
 .gvt-bars-go-price span{font-size:.72rem;opacity:.8}
 .gvt-bars-go-btn{background:#e8472f;color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none}
 .gvt-bars-body .gvt-bar span{display:block;text-align:center}
+.gvt-recent{margin-top:14px}.gvt-recent h3{margin:0 0 8px;font-size:.95rem}.gvt-recent-row{display:flex;gap:10px;flex-wrap:wrap}.gvt-recent-card{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid #dee6f2;border-radius:12px;background:#f7f9fd;text-decoration:none;color:#122a56;min-width:170px}.gvt-recent-card:hover{border-color:#2f62b3}.gvt-recent-card span{font-size:.8rem;color:#5a6a85}
+.pc-direct{display:flex;align-items:center;gap:4px;font-weight:700;color:#1d3e73;font-size:.9rem;cursor:pointer}

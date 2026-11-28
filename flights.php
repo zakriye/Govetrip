@@ -30,27 +30,39 @@ function fail(int $status, string $error): void
     exit;
 }
 
-function fetchTickets(string $token, array $query): ?array
+function fetchMany(string $token, array $queries): array
 {
-    $ch = curl_init('https://api.travelpayouts.com/aviasales/v3/prices_for_dates?' . http_build_query($query));
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_ENCODING => '',
-        CURLOPT_HTTPHEADER => ['X-Access-Token: ' . $token],
-    ]);
-    $body = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    if ($body === false || $code !== 200) {
-        return null;
+    $mh = curl_multi_init();
+    $handles = [];
+    foreach ($queries as $i => $query) {
+        $ch = curl_init('https://api.travelpayouts.com/aviasales/v3/prices_for_dates?' . http_build_query($query));
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 7,
+            CURLOPT_ENCODING => '',
+            CURLOPT_HTTPHEADER => ['X-Access-Token: ' . $token],
+        ]);
+        curl_multi_add_handle($mh, $ch);
+        $handles[$i] = $ch;
     }
-    $data = json_decode($body, true);
-    if (!is_array($data) || empty($data['success']) || !isset($data['data']) || !is_array($data['data'])) {
-        return null;
+    do {
+        $status = curl_multi_exec($mh, $running);
+        if ($running) {
+            curl_multi_select($mh, 1.0);
+        }
+    } while ($running && $status === CURLM_OK);
+    $results = [];
+    foreach ($handles as $i => $ch) {
+        $body = curl_multi_getcontent($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_multi_remove_handle($mh, $ch);
+        curl_close($ch);
+        $data = $code === 200 ? json_decode((string) $body, true) : null;
+        $results[$i] = (is_array($data) && !empty($data['success']) && isset($data['data']) && is_array($data['data'])) ? $data['data'] : null;
     }
-    return $data['data'];
+    curl_multi_close($mh);
+    return $results;
 }
 
 $origin = strtoupper($_GET['origin'] ?? '');
@@ -80,16 +92,36 @@ $base = [
     'origin' => $origin, 'destination' => $dest, 'currency' => $currency,
     'sorting' => 'price', 'limit' => 100, 'unique' => 'false', 'one_way' => $return === '' ? 'true' : 'false',
 ];
-$rows = fetchTickets($token, $base + ['departure_at' => $departure] + ($return !== '' ? ['return_at' => $return] : []));
-if ($rows === null) {
+$month = substr($departure, 0, 7);
+$nextMonth = date('Y-m', strtotime($month . '-01 +1 month'));
+$retMonth = $return !== '' ? substr($return, 0, 7) : '';
+$queries = [$base + ['departure_at' => $departure] + ($return !== '' ? ['return_at' => $return] : [])];
+if (strlen($departure) === 10) {
+    $queries[] = $base + ['departure_at' => $month] + ($retMonth !== '' ? ['return_at' => $retMonth] : []);
+}
+$queries[] = $base + ['departure_at' => $month];
+$queries[] = $base + ['departure_at' => $nextMonth];
+$results = fetchMany($token, $queries);
+if (count(array_filter($results, fn($r) => $r !== null)) === 0) {
     fail(502, 'upstream');
 }
-if (count($rows) === 0 && strlen($departure) === 10) {
-    $rows = fetchTickets($token, $base + ['departure_at' => substr($departure, 0, 7)]);
-    if ($rows === null) {
-        fail(502, 'upstream');
+$rows = [];
+$seen = [];
+foreach ($results as $set) {
+    foreach ($set ?? [] as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $key = ($row['departure_at'] ?? '') . '|' . ($row['return_at'] ?? '') . '|' . ($row['airline'] ?? '') . '|' . ($row['flight_number'] ?? '') . '|' . ($row['price'] ?? '');
+        if (isset($seen[$key])) {
+            continue;
+        }
+        $seen[$key] = true;
+        $rows[] = $row;
     }
 }
+usort($rows, fn($x, $y) => ($x['price'] ?? 0) <=> ($y['price'] ?? 0));
+$rows = array_slice($rows, 0, 250);
 
 $tickets = [];
 foreach ($rows as $row) {

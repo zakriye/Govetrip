@@ -6,11 +6,11 @@
     <title>Wyniki wyszukiwania | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/pl/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang80-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang80-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang80-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang80-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang80-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang81-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang81-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang81-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang81-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang81-20261110" />
   
     <meta property="og:locale" content="pl_PL" />
   </head>
@@ -190,7 +190,8 @@
             var minPrice = Math.min.apply(null, all.map(function (t) { return t.price; }));
             var durs = all.map(totalDur).filter(function (x) { return x < 1e9; });
             var minDur = durs.length ? Math.min.apply(null, durs) : 0;
-            function score(t) { return t.price / minPrice + (minDur && totalDur(t) < 1e9 ? 0.6 * totalDur(t) / minDur : 0.6) + 0.25 * totalStops(t); }
+            var hasExact = all.some(function (t) { return t.exact; });
+            function score(t) { return t.price / minPrice + (minDur && totalDur(t) < 1e9 ? 0.6 * totalDur(t) / minDur : 0.6) + 0.25 * totalStops(t) + (hasExact && !t.exact ? 100 : 0); }
             var bestT = all.slice().sort(function (a, b) { return score(a) - score(b); })[0];
             var cheapT = all.slice().sort(function (a, b) { return a.price - b.price; })[0];
             var fastT = all.slice().sort(function (a, b) { return totalDur(a) - totalDur(b) || a.price - b.price; })[0];
@@ -276,5 +277,5 @@
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang80-20261110"></script>
+  <script src="/app.js?v=lang81-20261110"></script>
 </html>

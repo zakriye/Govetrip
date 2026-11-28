@@ -425,7 +425,7 @@
     if (!state.user) { openAuth('login'); return Promise.resolve({ error: 'login' }); }
     return api({ action: 'alert_add', origin: origin, dest: dest, month: month, target: '', currency: String(currency || 'eur').toLowerCase() }).then(function (d) { if (!d.error) apply(d); return d; });
   }
-  window.gvtAccount = { recordSearch: recordSearch, addAlert: addAlert, t: t, msg: msg };
+  window.gvtAccount = { recordSearch: recordSearch, addAlert: addAlert, t: t, msg: msg, openAuth: openAuth };
 
   // Mobile app-style bottom tabs
   function bottomTabs() {
@@ -517,7 +517,19 @@
     build();
     bottomTabs();
     var root = document.getElementById('accountRoot'); if (root) accountPage(root);
-    api().then(apply).catch(function () { state.ready = true; render(); });
+    api().then(function (d) { apply(d); autoPrompt(); }).catch(function () { state.ready = true; render(); });
+  }
+  // Shown once per 14 days to signed-out visitors on browsing pages, in the page language
+  function autoPrompt() {
+    if (state.user || document.getElementById('accountRoot')) return;
+    var page = location.pathname.split('/').pop() || 'index.html';
+    if (/^(results|account|terms|privacy|cookies|contact|about|disclosure|affiliate)/.test(page)) return;
+    try { var seen = +localStorage.getItem('gvtAuthPrompt') || 0; if (Date.now() - seen < 14 * 864e5) return; } catch (e) { return; }
+    setTimeout(function () {
+      if (state.user || document.querySelector('.acc-overlay')) return;
+      try { localStorage.setItem('gvtAuthPrompt', String(Date.now())); } catch (e) {}
+      openAuth('register');
+    }, 14000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

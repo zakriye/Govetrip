@@ -97,7 +97,7 @@
           var out = dm(params.get('departure')), back = params.get('tripType') === 'oneway' || params.get('tripType') === 'one-way' ? '' : dm(params.get('return'));
           var target = 'https://www.aviasales.com/';
           if (origin && dest && out) {
-            target += 'search/' + origin + out + dest + back + (parseInt(params.get('travelers'), 10) || 1);
+            target += 'search/' + origin + out + dest + back + (parseInt(params.get('travelers'), 10) || 1) + ((parseInt(params.get('children'), 10) || 0) || (parseInt(params.get('infants'), 10) || 0) ? String(parseInt(params.get('children'), 10) || 0) + String(parseInt(params.get('infants'), 10) || 0) : '');
           }
           target += '?currency=' + currency;
           link.href = config.url + '?u=' + encodeURIComponent(target);
@@ -277,8 +277,18 @@
             var goBox = el('div', 'gvt-bars-go'), goPrice = el('div', 'gvt-bars-go-price'), goBtn = el('a', 'gvt-bars-go-btn', T.goDay);
             goBox.appendChild(goPrice); goBox.appendChild(goBtn); goBox.hidden = true;
             var syncBar = null;
+            var qs0 = new URLSearchParams(window.location.search);
+            var selFrom = o, selTo = d, nAd = pax, nCh = parseInt(qs0.get('children'), 10) || 0, nIn = parseInt(qs0.get('infants'), 10) || 0, curCh = nCh, curIn = nIn;
+            function dirty() { return selDep !== curDep || selRet !== curRet || selFrom !== o || selTo !== d || nAd !== pax || nCh !== curCh || nIn !== curIn; }
             function updateGo() {
               if (syncBar) syncBar();
+              var u = new URL(window.location.href);
+              u.searchParams.set('departure', selDep);
+              if (selRet) u.searchParams.set('return', selRet);
+              u.searchParams.set('from', selFrom); u.searchParams.set('to', selTo); u.searchParams.set('travelers', nAd);
+              if (nCh) u.searchParams.set('children', nCh); else u.searchParams.delete('children');
+              if (nIn) u.searchParams.set('infants', nIn); else u.searchParams.delete('infants');
+              goBtn.href = u.toString();
               var changed = selDep !== curDep || selRet !== curRet;
               goBox.hidden = !changed;
               if (!changed) return;
@@ -287,10 +297,6 @@
               if (best === null) best = clickedPrice;
               goPrice.textContent = '';
               if (best !== null) { goPrice.appendChild(el('strong', '', fmtPrice(best, c))); goPrice.appendChild(el('span', '', T.estLbl)); }
-              var u = new URL(window.location.href);
-              u.searchParams.set('departure', selDep);
-              if (selRet) u.searchParams.set('return', selRet);
-              goBtn.href = u.toString();
             }
             var applyTimer = null;
             function redrawAll() { cols.forEach(function (x) { x(); }); updateGo(); }
@@ -362,9 +368,56 @@
             setHdr(); window.addEventListener('resize', setHdr);
             var sbar = el('form', 'gvt-sbar'), inDep = { value: '' }, inRet = { value: '' }, fiL = lang === 'fi';
             var SB = { fi: ['Meno-paluu', 'Menolento', 'aikuinen', 'aikuista', 'Etsi'], sv: ['Tur och retur', 'Enkelresa', 'vuxen', 'vuxna', 'S\u00f6k'], de: ['Hin und zur\u00fcck', 'Einfach', 'Erwachsener', 'Erwachsene', 'Suchen'], es: ['Ida y vuelta', 'Solo ida', 'adulto', 'adultos', 'Buscar'], fr: ['Aller-retour', 'Aller simple', 'adulte', 'adultes', 'Rechercher'], it: ['Andata e ritorno', 'Solo andata', 'adulto', 'adulti', 'Cerca'], nl: ['Retour', 'Enkele reis', 'volwassene', 'volwassenen', 'Zoeken'], no: ['Tur-retur', 'Enkeltur', 'voksen', 'voksne', 'S\u00f8k'], da: ['Tur-retur', 'Enkeltbillet', 'voksen', 'voksne', 'S\u00f8g'], pl: ['W obie strony', 'W jedn\u0105 stron\u0119', 'doros\u0142y', 'doros\u0142ych', 'Szukaj'], pt: ['Ida e volta', 'S\u00f3 ida', 'adulto', 'adultos', 'Pesquisar'] }[lang] || ['Round trip', 'One way', 'adult', 'adults', 'Search'];
-            var g1 = el('div', 'gvt-sbar-g'); g1.appendChild(el('span', 'gvt-sbar-t', curRet ? SB[0] : SB[1]));
-            var g2 = el('div', 'gvt-sbar-g');
-            g2.appendChild(el('span', 'gvt-sbar-chip', nmFrom + ' (' + o + ')')); g2.appendChild(el('span', 'gvt-sbar-sw', '\u21c4')); g2.appendChild(el('span', 'gvt-sbar-chip', nmTo + ' (' + d + ')'));
+            var g1 = el('div', 'gvt-sbar-g gvt-sbar-tripg'), tripBtn = el('button', 'gvt-sbar-date', (curRet ? SB[0] : SB[1]) + ' \u25be'), tripMenu = el('div', 'gvt-pax gvt-trip');
+            tripBtn.type = 'button'; tripMenu.hidden = true;
+            [[SB[0], true], [SB[1], false]].forEach(function (op) {
+              var ob = el('button', 'gvt-trip-o' + ((!!curRet) === op[1] ? ' on' : ''), op[0]); ob.type = 'button';
+              ob.addEventListener('click', function () {
+                var tu = new URL(window.location.href);
+                if ((!!curRet) === op[1]) { tripMenu.hidden = true; return; }
+                if (op[1]) { tu.searchParams.delete('tripType'); tu.searchParams.set('return', addDays(selDep, 7)); }
+                else { tu.searchParams.set('tripType', 'oneway'); tu.searchParams.delete('return'); }
+                tu.searchParams.set('departure', selDep); tu.searchParams.set('from', selFrom); tu.searchParams.set('to', selTo);
+                window.location.href = tu.toString();
+              });
+              tripMenu.appendChild(ob);
+            });
+            tripBtn.addEventListener('click', function () { tripMenu.hidden = !tripMenu.hidden; });
+            document.addEventListener('click', function (e) { if (!g1.contains(e.target)) tripMenu.hidden = true; });
+            g1.appendChild(tripBtn); g1.appendChild(tripMenu);
+            var g2 = el('div', 'gvt-sbar-g gvt-sbar-places');
+            function placeField(initial, onPick) {
+              var wrap = el('div', 'gvt-sbar-place'), inp = el('input', 'gvt-sbar-in'), ul = el('ul', 'gvt-sg'), tm = 0, label = initial;
+              ul.hidden = true; inp.type = 'text'; inp.value = initial; inp.autocomplete = 'off';
+              inp.addEventListener('focus', function () { inp.select(); });
+              inp.addEventListener('input', function () {
+                clearTimeout(tm); var v = inp.value.trim();
+                if (v.length < 2) { ul.hidden = true; return; }
+                tm = setTimeout(function () {
+                  fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(v) + '&locale=en&types[]=city&types[]=airport').then(function (r) { return r.json(); }).then(function (items) {
+                    ul.textContent = '';
+                    items.slice(0, 6).forEach(function (it) {
+                      var li = el('li', ''); li.appendChild(el('strong', '', it.name + (it.country_name ? ', ' + it.country_name : ''))); li.appendChild(el('small', '', it.code));
+                      li.addEventListener('mousedown', function (e) { e.preventDefault(); label = it.name + ' (' + it.code + ')'; inp.value = label; ul.hidden = true; onPick(it); });
+                      ul.appendChild(li);
+                    });
+                    ul.hidden = !ul.children.length;
+                  }).catch(function () { ul.hidden = true; });
+                }, 200);
+              });
+              inp.addEventListener('blur', function () { setTimeout(function () { ul.hidden = true; inp.value = label; }, 150); });
+              wrap.appendChild(inp); wrap.appendChild(ul);
+              wrap.set = function (v) { label = v; inp.value = v; };
+              return wrap;
+            }
+            var pfFrom = placeField(nmFrom + ' (' + o + ')', function (it) { selFrom = it.code; nmFrom = it.name; updateGo(); });
+            var pfTo = placeField(nmTo + ' (' + d + ')', function (it) { selTo = it.code; nmTo = it.name; updateGo(); });
+            var swp = el('button', 'gvt-sbar-sw', '\u21c4'); swp.type = 'button';
+            swp.addEventListener('click', function () {
+              var tc = selFrom, tn = nmFrom; selFrom = selTo; nmFrom = nmTo; selTo = tc; nmTo = tn;
+              pfFrom.set(nmFrom + ' (' + selFrom + ')'); pfTo.set(nmTo + ' (' + selTo + ')'); updateGo();
+            });
+            g2.appendChild(pfFrom); g2.appendChild(swp); g2.appendChild(pfTo);
             var bDep = el('button', 'gvt-sbar-date'), bRet = el('button', 'gvt-sbar-date');
             bDep.type = bRet.type = 'button';
             var g3 = el('div', 'gvt-sbar-g gvt-sbar-dates');
@@ -385,7 +438,24 @@
             }
             g3.appendChild(bDep); g3.appendChild(stepBtn('dep', -1)); g3.appendChild(stepBtn('dep', 1));
             if (curRet) { g3.appendChild(el('span', 'gvt-sbar-div', '')); g3.appendChild(bRet); g3.appendChild(stepBtn('ret', -1)); g3.appendChild(stepBtn('ret', 1)); }
-            var g4 = el('div', 'gvt-sbar-g'); g4.appendChild(el('span', 'gvt-sbar-t', pax + ' ' + (pax === 1 ? SB[2] : SB[3])));
+            var PX = { fi: ['Matkustajat', 'Aikuinen', 'Lapsi', 'Vauva', 'alle 2 v'], sv: ['Passagerare', 'Vuxen', 'Barn', 'Spädbarn', 'under 2 år'], de: ['Reisende', 'Erwachsener', 'Kind', 'Baby', 'unter 2 J.'], es: ['Pasajeros', 'Adulto', 'Niño', 'Bebé', 'menos de 2'], fr: ['Passagers', 'Adulte', 'Enfant', 'Bébé', 'moins de 2 ans'], it: ['Passeggeri', 'Adulto', 'Bambino', 'Neonato', 'sotto i 2'], nl: ['Passagiers', 'Volwassene', 'Kind', 'Baby', 'jonger dan 2'], no: ['Passasjerer', 'Voksen', 'Barn', 'Baby', 'under 2 år'], da: ['Passagerer', 'Voksen', 'Barn', 'Baby', 'under 2 år'], pl: ['Pasażerowie', 'Dorosły', 'Dziecko', 'Niemowlę', 'poniżej 2 lat'], pt: ['Passageiros', 'Adulto', 'Criança', 'Bebé', 'menos de 2'] }[lang] || ['Passengers', 'Adult', 'Child', 'Infant', 'under 2'];
+            var g4 = el('div', 'gvt-sbar-g gvt-sbar-paxg'), paxBtn = el('button', 'gvt-sbar-date'), paxPop = el('div', 'gvt-pax');
+            paxBtn.type = 'button'; paxPop.hidden = true;
+            function paxLabel() { paxBtn.textContent = nAd + ' ' + (nAd === 1 ? SB[2] : SB[3]) + (nCh ? ', ' + nCh + ' ' + PX[2].toLowerCase() : '') + (nIn ? ', ' + nIn + ' ' + PX[3].toLowerCase() : ''); }
+            function drawPax() {
+              paxPop.textContent = ''; paxPop.appendChild(el('strong', 'gvt-pax-h', PX[0]));
+              [['ad', PX[1], '18+', 1, 9], ['ch', PX[2], '0\u201317', 0, 8], ['in', PX[3], PX[4], 0, 4]].forEach(function (r) {
+                var row = el('div', 'gvt-pax-r'), nm = el('span', '', r[1]), mn = el('button', 'gvt-pax-b', '\u2212'), pl = el('button', 'gvt-pax-b', '+'), val = el('b', '', String(r[0] === 'ad' ? nAd : r[0] === 'ch' ? nCh : nIn));
+                nm.appendChild(el('small', '', ' ' + r[2])); mn.type = pl.type = 'button';
+                function cur() { return r[0] === 'ad' ? nAd : r[0] === 'ch' ? nCh : nIn; }
+                function set(v) { if (v < r[3] || v > r[4]) return; if (r[0] === 'ad') { nAd = v; if (nIn > nAd) nIn = nAd; } else if (r[0] === 'ch') nCh = v; else { if (v > nAd) return; nIn = v; } paxLabel(); updateGo(); drawPax(); }
+                mn.addEventListener('click', function () { set(cur() - 1); }); pl.addEventListener('click', function () { set(cur() + 1); });
+                row.appendChild(nm); row.appendChild(mn); row.appendChild(val); row.appendChild(pl); paxPop.appendChild(row);
+              });
+            }
+            paxBtn.addEventListener('click', function () { cal.hidden = true; paxPop.hidden = !paxPop.hidden; if (!paxPop.hidden) drawPax(); });
+            document.addEventListener('click', function (e) { if (!g4.contains(e.target)) paxPop.hidden = true; });
+            paxLabel(); g4.appendChild(paxBtn); g4.appendChild(paxPop);
             var sbtn = el('button', 'gvt-sbar-go', SB[4]); sbtn.type = 'submit';
             var cal = el('div', 'gvt-cal'); cal.hidden = true;
             [g1, g2, g3, g4, sbtn, cal].forEach(function (x) { sbar.appendChild(x); });
@@ -405,7 +475,7 @@
             function monthShift(m, n) { var x = new Date(m + '-01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return iso(x).slice(0, 7); }
             function closeCal(apply) {
               cal.hidden = true; openFor = null; bDep.classList.remove('on'); bRet.classList.remove('on');
-              if (apply && (selDep !== curDep || selRet !== curRet) && goBtn.href) window.location.href = goBtn.href;
+              if (apply && dirty() && goBtn.href) window.location.href = goBtn.href;
             }
             function drawCal() {
               cal.textContent = '';

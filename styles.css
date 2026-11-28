@@ -3997,3 +3997,28 @@ body:has(.results-card) .results-card .result-summary{display:none}
 .gvt-sbar-div{width:1px;height:24px;margin:0 6px;background:#d5dcea}
 .gvt-sbar-go{background:linear-gradient(135deg,#e8472f,#d6402a)}
 @media (max-width:900px){.gvt-sbar{flex-wrap:wrap}}
+
+.gvt-sbar-places{flex:1 1 auto;min-width:0;padding:0 4px;gap:2px}
+.gvt-sbar-place{position:relative;flex:1 1 0;min-width:0}
+.gvt-sbar-in{width:100%;box-sizing:border-box;min-height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#152f58;font:600 .9rem inherit;font-family:inherit}
+.gvt-sbar-in:focus{outline:0;border-color:#7a4bd6;background:#f3edff}
+.gvt-sbar-sw{border:0;background:transparent;cursor:pointer;padding:6px}
+.gvt-sg{position:absolute;z-index:70;top:100%;left:0;min-width:260px;margin:6px 0 0;padding:6px;list-style:none;border-radius:10px;background:#fff;box-shadow:0 14px 40px #0a183059}
+.gvt-sg li{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:8px;cursor:pointer;color:#152f58}
+.gvt-sg li:hover{background:#eef3fb}
+.gvt-sg small{color:#6b7a93}
+.gvt-sbar-paxg{position:relative}
+.gvt-pax{position:absolute;z-index:70;top:100%;right:0;width:280px;margin-top:6px;padding:16px;border-radius:10px;background:#fff;color:#152f58;box-shadow:0 14px 40px #0a183059}
+.gvt-pax[hidden]{display:none}
+.gvt-pax-h{display:block;margin-bottom:10px}
+.gvt-pax-r{display:flex;align-items:center;gap:10px;padding:6px 0}
+.gvt-pax-r>span{flex:1}
+.gvt-pax-r small{color:#6b7a93}
+.gvt-pax-b{width:28px;height:28px;border:1px solid #cdb8f2;border-radius:6px;background:#fff;color:#152f58;font-size:1rem;cursor:pointer}
+.gvt-pax-r b{min-width:18px;text-align:center}
+@media (max-width:900px){.gvt-sbar-places{flex:1 1 100%}.gvt-sg{min-width:0;right:0}}
+
+.gvt-sbar-tripg{position:relative}
+.gvt-trip{left:0;right:auto;width:200px;padding:6px}
+.gvt-trip-o{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#152f58;font:600 .9rem inherit;font-family:inherit;text-align:left;cursor:pointer}
+.gvt-trip-o:hover,.gvt-trip-o.on{background:#eee9f8}

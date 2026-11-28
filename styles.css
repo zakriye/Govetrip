@@ -3912,3 +3912,18 @@ body .site-header .acc-menu .acc-danger{color:#b43518!important}
 @media(max-width:800px){.gvt-layout{grid-template-columns:1fr}.gvt-side{position:static}.gvt-bars{grid-template-columns:1fr}.gvt-tab{padding:10px}}
 
 #priceCalendar,#activityTitle,.activity-cta{scroll-margin-top:84px}
+
+.gvt-bars-body{display:flex;align-items:flex-end;gap:4px}
+.gvt-bars-body .gvt-bars-row{flex:1;overflow:hidden;gap:3px}
+.gvt-bars-body .gvt-bar{min-width:0;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;font-size:.6rem;line-height:1.2;min-height:150px;position:relative}
+.gvt-bars-body .gvt-bar b{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:.7rem;color:#fff}
+.gvt-bar.is-empty i{background:#3a4f7a}
+.gvt-bars-nav{flex:none;width:28px;height:28px;margin-bottom:22px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.gvt-bars-nav:disabled{opacity:.3;cursor:default}
+.gvt-bars-go{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding-top:6px}
+.gvt-bars-go[hidden]{display:none}
+.gvt-bars-go-price{text-align:right;display:flex;flex-direction:column}
+.gvt-bars-go-price strong{font-size:1.4rem;font-weight:500}
+.gvt-bars-go-price span{font-size:.72rem;opacity:.8}
+.gvt-bars-go-btn{background:#e8472f;color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none}
+.gvt-bars-body .gvt-bar span{display:block;text-align:center}

@@ -99,6 +99,10 @@
     render(selectedCity || detectedCity || input.value);
   });
 
+  var fallbackCities = { fi: 'Helsinki', sv: 'Stockholm', da: 'Copenhagen', de: 'Berlin', fr: 'Paris', es: 'Barcelona', it: 'Rome', pt: 'Lisbon' };
+  setTimeout(function () {
+    if (!grid.children.length) render(input.value || fallbackCities[(document.documentElement.lang || 'en').slice(0, 2)] || 'London');
+  }, 3500);
   if (selectedCity) render(selectedCity);
   else if (typeof currentProfile !== 'undefined' && currentProfile.city) render(currentProfile.city);
 })();

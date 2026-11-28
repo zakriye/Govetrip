@@ -3910,3 +3910,5 @@ body .site-header .acc-menu .acc-danger{color:#b43518!important}
 .gvt-tab.is-active span{color:#122a56;font-weight:700}
 .gvt-main .gvt-flights-count{display:block;margin:0 0 8px;color:#5b6b8c;font-size:.88rem}
 @media(max-width:800px){.gvt-layout{grid-template-columns:1fr}.gvt-side{position:static}.gvt-bars{grid-template-columns:1fr}.gvt-tab{padding:10px}}
+
+#priceCalendar,#activityTitle,.activity-cta{scroll-margin-top:84px}

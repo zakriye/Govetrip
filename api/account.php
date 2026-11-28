@@ -31,6 +31,33 @@ function config(string $key): string
     return '';
 }
 
+// Mirrors opted-in marketing consent to the Brevo contact list (no-op until brevo_api_key and brevo_list_id are configured)
+function brevoSync(string $email, string $name, string $lang, bool $subscribe): void
+{
+    $key = config('brevo_api_key');
+    $list = (int)config('brevo_list_id');
+    if ($key === '' || $list <= 0 || !function_exists('curl_init')) {
+        return;
+    }
+    $call = function (string $path, array $body) use ($key): void {
+        $ch = curl_init('https://api.brevo.com/v3' . $path);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 6,
+            CURLOPT_HTTPHEADER => ['api-key: ' . $key, 'Content-Type: application/json', 'Accept: application/json'],
+            CURLOPT_POSTFIELDS => json_encode($body),
+        ]);
+        curl_exec($ch);
+        curl_close($ch);
+    };
+    if ($subscribe) {
+        $call('/contacts', ['email' => $email, 'attributes' => ['FIRSTNAME' => $name, 'LANGUAGE' => $lang], 'listIds' => [$list], 'updateEnabled' => true]);
+    } else {
+        $call('/contacts/lists/' . $list . '/contacts/remove', ['emails' => [$email]]);
+    }
+}
+
 function dataDir(): string
 {
     $candidates = [];
@@ -469,6 +496,9 @@ try {
             db()->prepare('INSERT INTO users (email, name, pass_hash, lang, marketing, marketing_at, created_at) VALUES (?,?,?,?,?,?,?)')
                 ->execute([$email, $name, password_hash($password, PASSWORD_DEFAULT), cleanText($input['lang'] ?? '', 5), $marketing, $marketing ? now() : null, now()]);
             $user = userByEmail($email);
+            if ($marketing) {
+                brevoSync($email, $name, cleanText($input['lang'] ?? '', 5), true);
+            }
             logIn($user);
             out(snapshot($user), 201);
 
@@ -509,6 +539,9 @@ try {
                     ->execute([$email, $name, (string)$info['sub'], cleanText($input['lang'] ?? '', 5), $marketing, $marketing ? now() : null, now()]);
             }
             $user = userByEmail($email);
+            if (!empty($user['marketing']) && !empty($input['marketing'])) {
+                brevoSync($email, (string)$user['name'], cleanText($input['lang'] ?? '', 5), true);
+            }
             logIn($user);
             out(snapshot($user));
 
@@ -565,6 +598,9 @@ try {
             $marketingAt = $marketing === 1 ? ((int)$user['marketing'] === 1 ? $user['marketing_at'] : now()) : null;
             db()->prepare('UPDATE users SET name = ?, home_airport = ?, marketing = ?, marketing_at = ?, lang = ? WHERE id = ?')
                 ->execute([$name, $airport, $marketing, $marketingAt, cleanText($input['lang'] ?? $user['lang'], 5), $user['id']]);
+            if ($marketing !== (int)$user['marketing']) {
+                brevoSync((string)$user['email'], $name, cleanText($input['lang'] ?? $user['lang'], 5), $marketing === 1);
+            }
             out(snapshot(userById((int)$user['id'])));
 
         case 'wish_add':

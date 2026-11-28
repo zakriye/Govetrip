@@ -1731,6 +1731,62 @@ window.addEventListener('gvt-flight-deals-ready', initFlightDealLinks);
   tools.forEach((t) => { try { mc.registerTool(t); } catch (e) { /* ignore */ } });
 })();
 
+// Localise "popular cities / routes" to the visitor's own departure city instead of always Helsinki.
+(function () {
+  var TZ = {
+    'Europe/Helsinki': 'HEL', 'Europe/Stockholm': 'STO', 'Europe/Oslo': 'OSL', 'Europe/Copenhagen': 'CPH',
+    'Europe/Berlin': 'BER', 'Europe/Vienna': 'VIE', 'Europe/Zurich': 'ZRH', 'Europe/Paris': 'PAR',
+    'Europe/Madrid': 'MAD', 'Europe/Rome': 'ROM', 'Europe/Amsterdam': 'AMS', 'Europe/Brussels': 'BRU',
+    'Europe/Warsaw': 'WAW', 'Europe/Lisbon': 'LIS', 'Europe/London': 'LON', 'Europe/Dublin': 'DUB',
+    'Europe/Tallinn': 'TLL', 'Europe/Riga': 'RIX', 'Europe/Prague': 'PRG', 'Europe/Budapest': 'BUD',
+    'Europe/Athens': 'ATH', 'Europe/Istanbul': 'IST',
+    'America/New_York': 'NYC', 'America/Chicago': 'CHI', 'America/Los_Angeles': 'LAX', 'America/Denver': 'DEN',
+    'America/Toronto': 'YTO', 'Australia/Sydney': 'SYD', 'Australia/Melbourne': 'MEL', 'Australia/Brisbane': 'BNE',
+    'Australia/Perth': 'PER', 'Australia/Adelaide': 'ADL'
+  };
+  var NAMES = {
+    HEL: 'Helsinki', STO: 'Stockholm', OSL: 'Oslo', CPH: 'Copenhagen', BER: 'Berlin', VIE: 'Vienna', ZRH: 'Zurich',
+    PAR: 'Paris', MAD: 'Madrid', ROM: 'Rome', AMS: 'Amsterdam', BRU: 'Brussels', WAW: 'Warsaw', LIS: 'Lisbon',
+    LON: 'London', DUB: 'Dublin', TLL: 'Tallinn', RIX: 'Riga', PRG: 'Prague', BUD: 'Budapest', ATH: 'Athens',
+    IST: 'Istanbul', NYC: 'New York', CHI: 'Chicago', LAX: 'Los Angeles', DEN: 'Denver', YTO: 'Toronto',
+    SYD: 'Sydney', MEL: 'Melbourne', BNE: 'Brisbane', PER: 'Perth', ADL: 'Adelaide'
+  };
+  var LANG = { fi: 'HEL', sv: 'STO', no: 'OSL', da: 'CPH', de: 'BER', fr: 'PAR', es: 'MAD', it: 'ROM', nl: 'AMS', pl: 'WAW', pt: 'LIS' };
+  var DEST = { bangkok: 'BKK', barcelona: 'BCN', rome: 'ROM', paris: 'PAR', london: 'LON', amsterdam: 'AMS', dubai: 'DXB', lisbon: 'LIS', athens: 'ATH', berlin: 'BER', copenhagen: 'CPH', madrid: 'MAD' };
+  function origin() {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (TZ[tz]) return TZ[tz];
+    var m = location.pathname.match(/^\/(au|us|uk|[a-z]{2})\//);
+    if (m && LANG[m[1]]) return LANG[m[1]];
+    if (m && m[1] === 'au') return 'SYD';
+    if (m && m[1] === 'us') return 'NYC';
+    if (m && m[1] === 'uk') return 'LON';
+    return 'LON';
+  }
+  function run() {
+    var o = origin(), on = NAMES[o];
+    document.querySelectorAll('.city-tile[href*="from="]').forEach(function (a) {
+      var h = a.getAttribute('href').replace(/from=[^&]*/, 'from=' + o);
+      a.setAttribute('href', h);
+      var to = (h.match(/to=([^&]*)/) || [])[1];
+      if (to && decodeURIComponent(to).toLowerCase() === on.toLowerCase()) a.style.display = 'none';
+    });
+    var chips = document.querySelector('.route-chips');
+    if (!chips) return;
+    if (o === 'HEL') return;
+    chips.querySelectorAll('.route-chip').forEach(function (a) {
+      var slug = (a.getAttribute('href').match(/-to-([a-z-]+)\.html/) || [])[1];
+      var code = DEST[slug];
+      if (!code) return;
+      if (code === o) { a.style.display = 'none'; return; }
+      var pre = (location.pathname.match(/^\/([a-z]{2})\//) || [])[1];
+      a.setAttribute('href', (pre ? '/' + pre : '') + '/results.html?service=flights&from=' + o + '&to=' + code + '&tripType=round&travelers=1');
+      var sp = a.querySelector('span'); if (sp) sp.textContent = on;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
 (function () {
   var s = document.createElement('script');
   s.src = '/assistant.js?v=' + assetVersion;

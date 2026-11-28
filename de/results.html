@@ -6,11 +6,11 @@
     <title>Suchergebnisse | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/de/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang96-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang96-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang96-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang96-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang96-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang97-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang97-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang97-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang97-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang97-20261110" />
   
     <meta property="og:locale" content="de_DE" />
   </head>
@@ -290,6 +290,7 @@
               goBtn.href = u.toString();
             }
             function redrawAll() { cols.forEach(function (x) { x(); }); updateGo(); }
+            function dt0(k) { return new Date(k + 'T00:00:00'); }
             function dayCol(title, isOut) {
               var map = isOut ? mapOut : mapRet, loaded = isOut ? loadedOut : loadedRet, base = isOut ? curDep : curRet;
               var start = addDays(base, -4);
@@ -324,6 +325,7 @@
                   bt.type = 'button';
                   var col = el('i', ''); col.style.height = (p ? 30 + 70 * (hi > lo ? (p - lo) / (hi - lo) : 0.3) : 14) + 'px';
                   if (p) bt.title = fmtPrice(p, c);
+                  if (k === days[0] || k.slice(8) === '01') bt.appendChild(el('u', 'gvt-bar-m', dt0(k).toLocaleDateString(lang, { month: 'long' }) + (k.slice(5, 7) === '01' ? ' ' + k.slice(0, 4) : '')));
                   bt.appendChild(el('b', '', k === sel && p ? fmtPrice(p, c) : ''));
                   bt.appendChild(col);
                   var dt = new Date(k + 'T00:00:00');
@@ -407,5 +409,5 @@
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang96-20261110"></script>
+  <script src="/app.js?v=lang97-20261110"></script>
 </html>

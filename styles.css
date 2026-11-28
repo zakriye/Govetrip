@@ -3958,3 +3958,6 @@ body:has(.results-card) .results-card .result-summary{display:none}
 .route-chip:hover{background:rgba(255,255,255,.14);border-color:#ff8f7a}
 
 .routes-section h2{color:#fff}
+
+.gvt-bars-body .gvt-bars-row{padding-top:20px}
+.gvt-bar-m{position:absolute;top:-17px;left:0;text-decoration:none;font-size:.72rem;font-weight:600;color:#cfe0ff;white-space:nowrap;text-transform:capitalize;border-left:1px solid #4a6190;padding-left:4px}

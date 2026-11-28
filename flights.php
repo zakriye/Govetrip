@@ -78,7 +78,7 @@ if (is_file($cache) && time() - filemtime($cache) < 900) {
 
 $base = [
     'origin' => $origin, 'destination' => $dest, 'currency' => $currency,
-    'sorting' => 'price', 'limit' => 30, 'unique' => 'false', 'one_way' => $return === '' ? 'true' : 'false',
+    'sorting' => 'price', 'limit' => 100, 'unique' => 'false', 'one_way' => $return === '' ? 'true' : 'false',
 ];
 $rows = fetchTickets($token, $base + ['departure_at' => $departure] + ($return !== '' ? ['return_at' => $return] : []));
 if ($rows === null) {

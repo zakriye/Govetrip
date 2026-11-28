@@ -3828,7 +3828,25 @@ body .site-header .acc-menu .acc-danger{color:#b43518!important}
 .gvt-flights{margin:24px 0 8px}
 .gvt-flights-head{font-size:1.25rem;margin:0 0 12px;color:#122a56}
 .gvt-flights-status{color:#5a6785;padding:18px 0}
-.gvt-flights-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.gvt-flights-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;position:relative}
+.gvt-chip{position:relative}
+.gvt-chip summary{list-style:none;border:1px solid #d5deef;background:#fff;color:#122a56;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.gvt-chip summary::-webkit-details-marker{display:none}
+.gvt-chip summary::after{content:" \25BE"}
+.gvt-chip[open] summary{background:#122a56;color:#fff;border-color:#122a56}
+.gvt-chip-pop{position:absolute;z-index:5;top:calc(100% + 6px);left:0;min-width:240px;max-height:320px;overflow:auto;background:#fff;border:1px solid #d5deef;border-radius:14px;box-shadow:0 12px 32px rgba(18,42,86,.18);padding:6px}
+.gvt-chip-opt{display:flex!important;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;color:#122a56;text-align:left;white-space:nowrap}
+.gvt-chip-opt input{width:auto!important;min-height:0!important;margin:0;flex:none}
+.gvt-chip-pop{width:max-content}
+.gvt-chip-opt:hover{background:#f1f5fc}
+.gvt-chip-opt span{flex:1}
+.gvt-chip-opt em{font-style:normal;color:#6b7893;font-size:.9rem}
+.gvt-flights-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#5a6785}
+.gvt-flights-sort{border:1px solid #d5deef;border-radius:10px;padding:7px 10px;background:#fff;color:#122a56;font-weight:700}
+.gvt-badge{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;margin-left:4px}
+.gvt-badge-best{background:#dff0ff;color:#0b4a8f}
+.gvt-badge-cheap{background:#d9f5e6;color:#0d6a3a}
+.gvt-badge-fast{background:#ffe9d6;color:#9a4a07}
 .gvt-flights-bar button{border:1px solid #d5deef;background:#fff;color:#122a56;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
 .gvt-flights-bar button.is-active{background:#122a56;color:#fff;border-color:#122a56}
 .gvt-flights-direct{margin-left:auto;color:#122a56;font-weight:600;cursor:pointer}

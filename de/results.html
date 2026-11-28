@@ -6,11 +6,11 @@
     <title>Suchergebnisse | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/de/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang78-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang78-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang78-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang78-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang78-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang80-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang80-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang80-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang80-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang80-20261110" />
   
     <meta property="og:locale" content="de_DE" />
   </head>
@@ -130,11 +130,11 @@
         function showFlights(o, d, dep, ret, pax, cur, fallback) {
           var lang = (document.documentElement.lang || 'en').slice(0, 2);
           var T = {
-            en: { load: 'Searching flights\u2026', cheapest: 'Cheapest', fastest: 'Fastest', direct: 'Nonstop only', nonstop: 'Nonstop', stop: 'stop', stops: 'stops', deal: 'View deal', details: 'Flight details', hide: 'Hide details', out: 'Outbound', back: 'Return', flight: 'Flight', airline: 'Airline', dur: 'Flight time', note: 'Baggage, fare rules and the final price are shown on the booking partner\u2019s site before you pay. GoVeTrip charges no booking fee.', none: 'No flights match your filters.', head: 'Flights', from: 'from' },
-            fi: { load: 'Haetaan lentoja\u2026', cheapest: 'Halvin', fastest: 'Nopein', direct: 'Vain suorat', nonstop: 'Suora lento', stop: 'v\u00e4lilasku', stops: 'v\u00e4lilaskua', deal: 'N\u00e4yt\u00e4 tarjous', details: 'Lennon tiedot', hide: 'Piilota tiedot', out: 'Meno', back: 'Paluu', flight: 'Lento', airline: 'Lentoyhti\u00f6', dur: 'Lentoaika', note: 'Matkatavarat, lippuehdot ja lopullinen hinta n\u00e4kyv\u00e4t varauskumppanin sivulla ennen maksamista. GoVeTrip ei veloita varausmaksua.', none: 'Suodattimiin sopivia lentoja ei l\u00f6ytynyt.', head: 'Lennot', from: 'alk.' }
+            en: { load: 'Searching flights\u2026', best: 'Best', results: 'results', stopsLbl: 'Stops', airlinesLbl: 'Airlines', one: '1 stop', two: '2+ stops', cheapest: 'Cheapest', fastest: 'Fastest', direct: 'Nonstop only', nonstop: 'Nonstop', stop: 'stop', stops: 'stops', deal: 'View deal', details: 'Flight details', hide: 'Hide details', out: 'Outbound', back: 'Return', flight: 'Flight', airline: 'Airline', dur: 'Flight time', note: 'Baggage, fare rules and the final price are shown on the booking partner\u2019s site before you pay. GoVeTrip charges no booking fee.', none: 'No flights match your filters.', head: 'Flights', from: 'from' },
+            fi: { load: 'Haetaan lentoja\u2026', best: 'Paras', results: 'tulosta', stopsLbl: 'V\u00e4lilaskut', airlinesLbl: 'Lentoyhti\u00f6t', one: '1 v\u00e4lilasku', two: '2+ v\u00e4lilaskua', cheapest: 'Halvin', fastest: 'Nopein', direct: 'Vain suorat', nonstop: 'Suora lento', stop: 'v\u00e4lilasku', stops: 'v\u00e4lilaskua', deal: 'N\u00e4yt\u00e4 tarjous', details: 'Lennon tiedot', hide: 'Piilota tiedot', out: 'Meno', back: 'Paluu', flight: 'Lento', airline: 'Lentoyhti\u00f6', dur: 'Lentoaika', note: 'Matkatavarat, lippuehdot ja lopullinen hinta n\u00e4kyv\u00e4t varauskumppanin sivulla ennen maksamista. GoVeTrip ei veloita varausmaksua.', none: 'Suodattimiin sopivia lentoja ei l\u00f6ytynyt.', head: 'Lennot', from: 'alk.' }
           }[lang] || null;
           if (!T) T = { load: 'Searching flights\u2026' };
-          var en = { cheapest: 'Cheapest', fastest: 'Fastest', direct: 'Nonstop only', nonstop: 'Nonstop', stop: 'stop', stops: 'stops', deal: 'View deal', details: 'Flight details', hide: 'Hide details', out: 'Outbound', back: 'Return', flight: 'Flight', airline: 'Airline', dur: 'Flight time', note: 'Baggage, fare rules and the final price are shown on the booking partner\u2019s site before you pay. GoVeTrip charges no booking fee.', none: 'No flights match your filters.', head: 'Flights', from: 'from' };
+          var en = { best: 'Best', results: 'results', stopsLbl: 'Stops', airlinesLbl: 'Airlines', one: '1 stop', two: '2+ stops', cheapest: 'Cheapest', fastest: 'Fastest', direct: 'Nonstop only', nonstop: 'Nonstop', stop: 'stop', stops: 'stops', deal: 'View deal', details: 'Flight details', hide: 'Hide details', out: 'Outbound', back: 'Return', flight: 'Flight', airline: 'Airline', dur: 'Flight time', note: 'Baggage, fare rules and the final price are shown on the booking partner\u2019s site before you pay. GoVeTrip charges no booking fee.', none: 'No flights match your filters.', head: 'Flights', from: 'from' };
           Object.keys(en).forEach(function (k) { if (!T[k]) T[k] = en[k]; });
           var names = { AY: 'Finnair', DY: 'Norwegian', D8: 'Norwegian Air Sweden', SK: 'SAS', LH: 'Lufthansa', KL: 'KLM', AF: 'Air France', BA: 'British Airways', FR: 'Ryanair', U2: 'easyJet', W6: 'Wizz Air', VY: 'Vueling', IB: 'Iberia', TP: 'TAP Air Portugal', LX: 'SWISS', OS: 'Austrian', SN: 'Brussels Airlines', LO: 'LOT Polish', TK: 'Turkish Airlines', EK: 'Emirates', QR: 'Qatar Airways', EY: 'Etihad', AZ: 'ITA Airways', EI: 'Aer Lingus', FI: 'Icelandair', BT: 'airBaltic', DL: 'Delta', UA: 'United', AA: 'American', AC: 'Air Canada', QF: 'Qantas', SQ: 'Singapore Airlines', TG: 'Thai Airways', CX: 'Cathay Pacific', JL: 'Japan Airlines', NH: 'ANA', KE: 'Korean Air', OZ: 'Asiana', LS: 'Jet2', TO: 'Transavia', HV: 'Transavia', PC: 'Pegasus', A3: 'Aegean', SU: 'Aeroflot', VS: 'Virgin Atlantic', B6: 'JetBlue', WN: 'Southwest', NK: 'Spirit', F9: 'Frontier', AS: 'Alaska', WS: 'WestJet', FZ: 'flydubai', G9: 'Air Arabia', ET: 'Ethiopian', MS: 'EgyptAir', JQ: 'Jetstar', VA: 'Virgin Australia', NZ: 'Air New Zealand', CA: 'Air China', MU: 'China Eastern', CZ: 'China Southern', AI: 'Air India', '6E': 'IndiGo', PR: 'Philippine Airlines', MH: 'Malaysia Airlines', GA: 'Garuda', VN: 'Vietnam Airlines' };
           var main = document.querySelector('.results-card');
@@ -183,20 +183,58 @@
           }
           function render(all, c) {
             box.textContent = '';
-            var sort = 'price', directOnly = false;
+            var sort = 'best', stopSel = {}, airSel = {};
+            function totalStops(t) { return t.transfers + (t.return ? t.returnTransfers : 0); }
+            function bucket(t) { var n = Math.max(t.transfers, t.return ? t.returnTransfers : 0); return n > 1 ? 2 : n; }
+            function totalDur(t) { return (t.durationTo + t.durationBack) || 1e9; }
+            var minPrice = Math.min.apply(null, all.map(function (t) { return t.price; }));
+            var durs = all.map(totalDur).filter(function (x) { return x < 1e9; });
+            var minDur = durs.length ? Math.min.apply(null, durs) : 0;
+            function score(t) { return t.price / minPrice + (minDur && totalDur(t) < 1e9 ? 0.6 * totalDur(t) / minDur : 0.6) + 0.25 * totalStops(t); }
+            var bestT = all.slice().sort(function (a, b) { return score(a) - score(b); })[0];
+            var cheapT = all.slice().sort(function (a, b) { return a.price - b.price; })[0];
+            var fastT = all.slice().sort(function (a, b) { return totalDur(a) - totalDur(b) || a.price - b.price; })[0];
             var bar = el('div', 'gvt-flights-bar');
-            var b1 = el('button', 'is-active', T.cheapest), b2 = el('button', '', T.fastest);
-            b1.type = b2.type = 'button';
-            var lab = el('label', 'gvt-flights-direct'), cb = document.createElement('input');
-            cb.type = 'checkbox'; lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + T.direct));
-            bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(lab);
+            var count = el('span', 'gvt-flights-count', '');
+            var sel = document.createElement('select');
+            sel.className = 'gvt-flights-sort';
+            [['best', T.best], ['price', T.cheapest], ['time', T.fastest]].forEach(function (x) { var op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; sel.appendChild(op); });
+            function minOf(fn) { var m = {}; all.forEach(function (t) { var k = fn(t); if (m[k] === undefined || t.price < m[k]) m[k] = t.price; }); return m; }
+            function chip(label, entries, selected) {
+              var det = document.createElement('details');
+              det.className = 'gvt-chip';
+              det.appendChild(el('summary', '', label));
+              var pop = el('div', 'gvt-chip-pop');
+              entries.forEach(function (en2) {
+                var lb = el('label', 'gvt-chip-opt'), c2 = document.createElement('input');
+                c2.type = 'checkbox';
+                c2.addEventListener('change', function () { if (c2.checked) selected[en2.key] = true; else delete selected[en2.key]; draw(); });
+                lb.appendChild(c2); lb.appendChild(el('span', '', en2.label)); lb.appendChild(el('em', '', fmtPrice(en2.price, c)));
+                pop.appendChild(lb);
+              });
+              det.appendChild(pop);
+              return det;
+            }
+            var sm = minOf(bucket), stopEntries = [];
+            [[0, T.nonstop], [1, T.one], [2, T.two]].forEach(function (x) { if (sm[x[0]] !== undefined) stopEntries.push({ key: x[0], label: x[1], price: sm[x[0]] }); });
+            var am = minOf(function (t) { return t.airline; });
+            var airEntries = Object.keys(am).sort(function (a, b) { return am[a] - am[b]; }).map(function (k) { return { key: k, label: names[k] || k, price: am[k] }; });
+            bar.appendChild(chip(T.stopsLbl, stopEntries, stopSel));
+            bar.appendChild(chip(T.airlinesLbl, airEntries, airSel));
+            var sortWrap = el('label', 'gvt-flights-sortwrap', '');
+            sortWrap.appendChild(sel);
             var list = el('div', 'gvt-flights-list');
             box.appendChild(el('h2', 'gvt-flights-head', T.head + ' ' + o + ' \u2192 ' + d));
-            box.appendChild(bar); box.appendChild(list); box.appendChild(el('p', 'gvt-flights-note', T.note));
+            box.appendChild(bar);
+            var meta = el('div', 'gvt-flights-meta');
+            meta.appendChild(count); meta.appendChild(sortWrap);
+            box.appendChild(meta); box.appendChild(list); box.appendChild(el('p', 'gvt-flights-note', T.note));
             function draw() {
               list.textContent = '';
-              var rows = all.filter(function (t) { return !directOnly || (t.transfers === 0 && (!t.return || t.returnTransfers === 0)); });
-              rows.sort(function (a, b) { return sort === 'price' ? a.price - b.price : ((a.durationTo + a.durationBack) || 1e9) - ((b.durationTo + b.durationBack) || 1e9) || a.price - b.price; });
+              var sk = Object.keys(stopSel), ak = Object.keys(airSel);
+              var rows = all.filter(function (t) { return (!sk.length || stopSel[bucket(t)]) && (!ak.length || airSel[t.airline]); });
+              count.textContent = rows.length + ' ' + T.results;
+              rows.sort(function (a, b) { return sort === 'price' ? a.price - b.price : sort === 'time' ? totalDur(a) - totalDur(b) || a.price - b.price : score(a) - score(b); });
               if (!rows.length) { list.appendChild(el('p', 'gvt-flights-status', T.none)); return; }
               rows.forEach(function (t) {
                 var card = el('article', 'gvt-flight');
@@ -206,6 +244,9 @@
                 logo.src = 'https://pics.avs.io/99/36/' + encodeURIComponent(t.airline) + '.png'; logo.alt = ''; logo.width = 66; logo.height = 24; logo.loading = 'lazy';
                 logo.addEventListener('error', function () { logo.remove(); }, { once: true });
                 air.appendChild(logo); air.appendChild(el('span', '', names[t.airline] || t.airline));
+                if (t === bestT) air.appendChild(el('span', 'gvt-badge gvt-badge-best', T.best));
+                if (t === cheapT) air.appendChild(el('span', 'gvt-badge gvt-badge-cheap', T.cheapest));
+                if (t === fastT) air.appendChild(el('span', 'gvt-badge gvt-badge-fast', T.fastest));
                 left.appendChild(air);
                 left.appendChild(leg(T.out, t.originAirport, t.destinationAirport, t.departure, t.durationTo, t.transfers));
                 if (t.return) left.appendChild(leg(T.back, t.destinationAirport, t.originAirport, t.return, t.durationBack, t.returnTransfers));
@@ -228,14 +269,12 @@
                 list.appendChild(card);
               });
             }
-            b1.addEventListener('click', function () { sort = 'price'; b1.className = 'is-active'; b2.className = ''; draw(); });
-            b2.addEventListener('click', function () { sort = 'time'; b2.className = 'is-active'; b1.className = ''; draw(); });
-            cb.addEventListener('change', function () { directOnly = cb.checked; draw(); });
+            sel.addEventListener('change', function () { sort = sel.value; draw(); });
             draw();
           }
         }
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang78-20261110"></script>
+  <script src="/app.js?v=lang80-20261110"></script>
 </html>

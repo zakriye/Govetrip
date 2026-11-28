@@ -102,14 +102,14 @@ def head(title, desc, path, extra_ld, robots='index,follow', lang='en', alts=Non
         '<title>%(t)s</title>\n<meta name="description" content="%(d)s" />\n'
         '<meta name="robots" content="%(r)s, max-image-preview:large" />\n'
         '<link rel="canonical" href="%(u)s" />\n'
-        '<link rel="icon" href="/favicon.ico?v=lang75-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang75-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang75-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang75-20261110" />\n'
+        '<link rel="icon" href="/favicon.ico?v=lang76-20261110" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang76-20261110" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang76-20261110" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang76-20261110" />\n'
         '%(alt)s\n'
         '<meta property="og:type" content="website" /><meta property="og:site_name" content="GoVeTrip" /><meta property="og:locale" content="%(loc)s" />\n'
         '<meta property="og:title" content="%(t)s" /><meta property="og:description" content="%(d)s" />\n'
         '<meta property="og:url" content="%(u)s" /><meta property="og:image" content="%(s)s/assets/bangkok-skyline.jpg" />\n'
         '<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="%(t)s" />\n'
         '<meta name="twitter:description" content="%(d)s" />\n'
-        '<link rel="stylesheet" href="/styles.css?v=lang75-20261110" />\n%(ld)s\n</head>\n'
+        '<link rel="stylesheet" href="/styles.css?v=lang76-20261110" />\n%(ld)s\n</head>\n'
     ) % {'t': escape(title), 'd': escape(desc), 'r': robots, 'u': url, 's': SITE, 'ld': ld, 'lang': lang, 'alt': alt_html, 'loc': locale}
 
 
@@ -155,7 +155,7 @@ def write(path, content):
     full = os.path.join(ROOT, path.lstrip('/').replace('/', os.sep))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     if full.endswith('.html') and '</body>' in content:
-        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang75-20261110"></script>\n</body>')
+        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang76-20261110"></script>\n</body>')
     with open(full, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
 
@@ -358,7 +358,7 @@ def route_page(o, d):
         '<nav aria-label="Breadcrumb"><a href="/index.html">Home</a> › <a href="/flights/">Flights</a> › %(oc)s to %(n)s</nav>'
         '<span class="eyebrow">%(oa)s → %(code)s</span><h1>Cheap flights from %(oc)s to %(n)s</h1>'
         '<p>Looking for flights from %(oc)s (%(ocode)s) to %(n)s (%(code)s)? Use GoVeTrip to compare dates and prices, then continue to a trusted partner to book.</p>'
-        '<p><a class="btn btn-primary" href="/index.html#search">Search %(ocode)s → %(code)s flights</a></p>'
+        '<p><a class="btn btn-primary" href="/results.html?service=flights&amp;from=%(ocode)s&amp;to=%(code)s&amp;tripType=round&amp;travelers=1">Search %(ocode)s → %(code)s flights</a></p>'
         '<h2>About the route</h2><p>%(n)s, %(c)s is known for %(h)s. The best time to go is %(best)s.</p>'
         '%(note)s%(facts)s'
         '<h2>Tips for cheaper flights from %(oc)s to %(n)s</h2><ul>'
@@ -413,12 +413,12 @@ def local_route_page(o, d, lang):
         '<main class="legal-shell"><div class="container legal-card">'
         '<nav aria-label="Breadcrumb"><a href="%(idx)s">%(home)s</a> › <a href="/%(lang)s/flights/">%(fl)s</a> › %(o)s–%(d)s</nav>'
         '<span class="eyebrow">%(oa)s → %(dc)s</span><h1>%(h1)s</h1><p>%(intro)s</p>'
-        '<p><a class="btn btn-primary" href="%(idx)s#search">%(cta)s</a></p>'
+        '<p><a class="btn btn-primary" href="/%(lang)s/results.html?service=flights&amp;from=%(oc)s&amp;to=%(dc)s&amp;tripType=round&amp;travelers=1">%(cta)s</a></p>'
         '%(facts)s<h2>%(tips_h)s</h2><ul>%(tips)s</ul>'
         '<h2>%(plan)s</h2><p><a href="%(b)s" target="_blank" rel="sponsored noopener">%(hotels)s</a> · <a href="/%(lang)s/cars.html">%(cars)s</a></p>'
         '<h2>%(faq_h)s</h2>%(faq)s<h2>%(rel_h)s</h2><ul>%(more)s</ul></div></main>\n'
     ) % {
-        'idx': t['index'], 'nav': nav, 'start': escape(t['start']), 'home': escape(t['home']), 'lang': lang, 'fl': escape(t['flights']),
+        'idx': t['index'], 'oc': ocode, 'nav': nav, 'start': escape(t['start']), 'home': escape(t['home']), 'lang': lang, 'fl': escape(t['flights']),
         'o': escape(v['o']), 'd': escape(v['d']), 'oa': escape(oairport), 'dc': code, 'h1': escape(t['h1'] % v), 'intro': escape(t['intro'] % v),
         'facts': facts_html(lang, ocode, code, v['o'], v['d'], '/%s/results.html' % lang),
         'cta': escape(t['cta'] % v), 'tips_h': escape(t['tips'] % v), 'tips': tips, 'plan': escape(t['plan']),
@@ -497,7 +497,7 @@ def market_route_page(mk, o, d):
         '<nav aria-label="Breadcrumb"><a href="/index.html">Home</a> › <a href="/%(mk)s/flights/">Flights from the %(lab)s</a> › %(oc)s to %(n)s</nav>'
         '<span class="eyebrow">%(oa)s → %(code)s</span><h1>Cheap flights from %(oc)s to %(n)s</h1>'
         '<p>%(intro)s</p>'
-        '<p><a class="btn btn-primary" href="/index.html#search">Search %(ocode)s → %(code)s flights</a></p>'
+        '<p><a class="btn btn-primary" href="/results.html?service=flights&amp;from=%(ocode)s&amp;to=%(code)s&amp;tripType=round&amp;travelers=1">Search %(ocode)s → %(code)s flights</a></p>'
         '<h2>Why visit %(n)s</h2><p>%(n)s, %(c)s is known for %(h)s. The best time to go is %(best)s.</p>'
         '%(facts)s<h2>Tips for cheaper flights from %(oc)s to %(n)s</h2><ul>%(tips)s</ul>'
         '<h2>Plan the rest of your trip</h2><p><a href="/destinations/%(ns)s.html">%(n)s travel guide</a> · '

@@ -1300,10 +1300,6 @@ function initServiceSearch() {
         window.location.href = `https://www.booking.com/searchresults.html?${query.toString()}`;
         return;
       }
-      if (service === 'cars') {
-        window.location.href = 'cars.html';
-        return;
-      }
       window.location.href = `results.html?${params.toString()}`;
     });
   });

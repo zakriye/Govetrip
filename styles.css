@@ -3961,10 +3961,13 @@ body:has(.results-card) .results-card .result-summary{display:none}
 
 .gvt-bars-body .gvt-bars-row{padding-top:20px}
 .gvt-bar-m{position:absolute;top:-17px;left:0;text-decoration:none;font-size:.72rem;font-weight:600;color:#cfe0ff;white-space:nowrap;text-transform:capitalize;border-left:1px solid #4a6190;padding-left:4px}
-.gvt-sbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px;border-radius:14px;background:#0f2447;box-shadow:0 4px 18px #0a183033}
-.gvt-sbar>*{min-height:42px;box-sizing:border-box}
-.gvt-sbar-f{display:flex;align-items:center;padding:0 14px;border-radius:10px;background:#fff;color:#152f58;font-weight:600;font-size:.92rem}
-.gvt-sbar-sw{color:#cfe0ff;font-size:1.2rem}
-.gvt-sbar input[type=date]{padding:0 10px;border:0;border-radius:10px;background:#fff;color:#152f58;font-weight:600;font-size:.92rem;font-family:inherit}
-.gvt-sbar-go{margin-left:auto;min-width:52px;border:0;border-radius:10px;background:#e8472f;color:#fff;font-size:1.4rem;font-weight:700;cursor:pointer}
-@media(max-width:600px){.gvt-sbar-go{width:100%}}
+.gvt-sbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:10px;border-radius:14px;background:#0f2447}
+.gvt-sbar-g{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:8px;background:#fff;color:#152f58;font-weight:600;font-size:.9rem}
+.gvt-sbar-chip{padding:5px 10px;border:1px solid #cfd8e6;border-radius:6px;background:#f4f7fc;white-space:nowrap}
+.gvt-sbar-sw{color:#152f58;font-size:1.1rem}
+.gvt-sbar-d{display:flex;align-items:center;gap:2px}
+.gvt-sbar-d+.gvt-sbar-d{margin-left:10px}
+.gvt-sbar input[type=date]{border:0;background:transparent;color:#152f58;font:600 .9rem inherit;font-family:inherit;padding:4px 2px;max-width:128px}
+.gvt-sbar-d button{border:0;background:transparent;color:#152f58;font-size:1.3rem;line-height:1;padding:4px 6px;cursor:pointer}
+.gvt-sbar-go{min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#e8472f;color:#fff;font-size:.95rem;font-weight:700;cursor:pointer}
+@media(max-width:700px){.gvt-sbar-g{flex:1 1 100%}.gvt-sbar-go{flex:1 1 100%}}

@@ -354,18 +354,25 @@
               var rl2 = JSON.parse(localStorage.getItem('gvtRecentSearches')) || [], hit = rl2.filter(function (r) { return r && r.fc === o && r.tc === d; })[0];
               if (hit) { nmFrom = hit.from || o; nmTo = hit.to || d; }
             } catch (e) {}
-            var sbar = el('form', 'gvt-sbar'), inDep = document.createElement('input'), inRet = document.createElement('input');
+            var sbar = el('form', 'gvt-sbar'), inDep = document.createElement('input'), inRet = document.createElement('input'), fiL = lang === 'fi';
             inDep.type = inRet.type = 'date'; inDep.min = inRet.min = today; inDep.required = true;
-            [['gvt-sbar-f', nmFrom + ' (' + o + ')'], ['gvt-sbar-f', nmTo + ' (' + d + ')']].forEach(function (x, ix) {
-              if (ix === 1) sbar.appendChild(el('span', 'gvt-sbar-sw', '\u21c4'));
-              sbar.appendChild(el('span', x[0], x[1]));
-            });
-            sbar.appendChild(inDep);
-            if (curRet) sbar.appendChild(inRet);
-            sbar.appendChild(el('span', 'gvt-sbar-f', pax + ' \u{1F464}'));
-            var sbtn = el('button', 'gvt-sbar-go', '\u2315'); sbtn.type = 'submit'; sbar.appendChild(sbtn);
-            syncBar = function () { inDep.value = selDep; inRet.value = selRet; };
-            syncBar();
+            function grp() { return el('div', 'gvt-sbar-g'); }
+            function stepper(inp) {
+              var w = el('div', 'gvt-sbar-d'), pv = el('button', '', '\u2039'), nx = el('button', '', '\u203a');
+              pv.type = nx.type = 'button';
+              pv.addEventListener('click', function () { if (inp.value) { var v = addDays(inp.value, -1); if (v >= today) { inp.value = v; fromBar(); } } });
+              nx.addEventListener('click', function () { if (inp.value) { inp.value = addDays(inp.value, 1); fromBar(); } });
+              w.appendChild(inp); w.appendChild(pv); w.appendChild(nx);
+              return w;
+            }
+            var g1 = grp(); g1.appendChild(el('span', 'gvt-sbar-t', curRet ? (fiL ? 'Meno-paluu' : 'Round trip') : (fiL ? 'Menolento' : 'One way')));
+            var g2 = grp();
+            g2.appendChild(el('span', 'gvt-sbar-chip', nmFrom)); g2.appendChild(el('span', 'gvt-sbar-sw', '\u21c4')); g2.appendChild(el('span', 'gvt-sbar-chip', nmTo));
+            var g3 = grp(); g3.appendChild(stepper(inDep)); if (curRet) g3.appendChild(stepper(inRet));
+            var g4 = grp(); g4.appendChild(el('span', 'gvt-sbar-t', pax + ' ' + (fiL ? (pax === 1 ? 'aikuinen' : 'aikuista') : (pax === 1 ? 'adult' : 'adults'))));
+            var sbtn = el('button', 'gvt-sbar-go', fiL ? 'Etsi' : 'Search'); sbtn.type = 'submit';
+            [g1, g2, g3, g4, sbtn].forEach(function (x) { sbar.appendChild(x); });
+            syncBar = function () { inDep.value = selDep; inRet.value = selRet; };            syncBar();
             function fromBar() {
               if (inDep.value) selDep = inDep.value;
               if (curRet && inRet.value) selRet = inRet.value;

@@ -6,11 +6,11 @@
     <title>Résultats de recherche | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/fr/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang95-20261110" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang95-20261110" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang95-20261110" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang95-20261110" />
-<link rel="stylesheet" href="/styles.css?v=lang95-20261110" />
+    <link rel="icon" href="/favicon.ico?v=lang96-20261110" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang96-20261110" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang96-20261110" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang96-20261110" />
+<link rel="stylesheet" href="/styles.css?v=lang96-20261110" />
   
     <meta property="og:locale" content="fr_FR" />
   </head>
@@ -122,6 +122,15 @@
           window.location.replace(link.href);
         }
         if (service === 'flights' && ready && !params.get('stay')) {
+          try {
+            var RK = 'gvtRecentSearches', dp = (params.get('departure') || '').slice(0, 10), rt = back ? (params.get('return') || '').slice(0, 10) : '';
+            var rl = JSON.parse(localStorage.getItem(RK)) || [], nm = rl.filter(function (r) { return r && r.fc === origin && r.tc === dest; })[0];
+            if (dp) {
+              rl = rl.filter(function (r) { return r && r.url && !(r.fc === origin && r.tc === dest && r.depart === dp && r.ret === rt); });
+              rl.unshift({ from: nm ? nm.from : origin, to: nm ? nm.to : dest, fc: origin, tc: dest, depart: dp, ret: rt, pax: parseInt(params.get('travelers'), 10) || 1, url: window.location.href.replace(window.location.origin, '').replace(/^\/(?:[a-z]{2}\/)?/, '') });
+              localStorage.setItem(RK, JSON.stringify(rl.slice(0, 4)));
+            }
+          } catch (e) {}
           showFlights(origin, dest, params.get('departure'), back ? params.get('return') : '', parseInt(params.get('travelers'), 10) || 1, currency, goPartner);
         } else if (ready && !params.get('stay')) {
           goPartner();
@@ -398,5 +407,5 @@
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang95-20261110"></script>
+  <script src="/app.js?v=lang96-20261110"></script>
 </html>

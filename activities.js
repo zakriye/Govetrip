@@ -7,10 +7,10 @@
   var status = section.querySelector('[data-activity-location]');
   var grid = section.querySelector('[data-activity-grid]');
   var categories = [
-    { key: 'Guided tours', query: 'guided tours', image: '/assets/activities/guided-tours.jpg?v=ai1' },
-    { key: 'Museums', query: 'museum tickets', image: '/assets/activities/museums.jpg?v=ai1' },
-    { key: 'Food experiences', query: 'food experiences', image: '/assets/activities/food-experiences.jpg?v=ai1' },
-    { key: 'Day trips', query: 'day trips', image: '/assets/activities/day-trips.jpg?v=ai1' }
+    { key: 'Guided tours', query: 'guided tours', image: '/assets/activities/guided-tours.jpg?v=ai2' },
+    { key: 'Museums', query: 'museum tickets', image: '/assets/activities/museums.jpg?v=ai2' },
+    { key: 'Food experiences', query: 'food experiences', image: '/assets/activities/food-experiences.jpg?v=ai2' },
+    { key: 'Day trips', query: 'day trips', image: '/assets/activities/day-trips.jpg?v=ai2' }
   ];
   var selectedCity = getSavedPreference('activitiesCity') || '';
   var detectedCity = '';

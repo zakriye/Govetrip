@@ -4026,3 +4026,5 @@ body:has(.results-card) .results-card .result-summary{display:none}
 @media (max-width:800px){.gvt-layout{grid-template-columns:minmax(0,1fr);gap:14px}.gvt-side{position:static}.gvt-sbar{position:static}}
 /* reserve space so the late-filled passengers button does not shift the form */
 .pc-trip{min-height:38px;align-items:center}.pc-paxbtn{min-height:38px;min-width:150px}
+
+@media(min-width:761px){#pcForm.pc-bar{min-height:174px}}

@@ -3705,7 +3705,7 @@ body.has-tabbar{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .pc-chip:hover{background:#eff4fb;border-color:#2f62b3}
 @media(max-width:760px){.pc-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.pc-chip,.pc-chips-label{flex:0 0 auto}}
 
-main .instant-deals .quick-deals{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin-inline:0;padding:.2rem .1rem .6rem;scrollbar-width:none}
+main .instant-deals .quick-deals{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:.1rem;margin-inline:0;padding:.2rem .1rem .6rem;scrollbar-width:none}
 main .instant-deals .quick-deals::-webkit-scrollbar{display:none}
 main .instant-deals .quick-deals>*{flex:0 0 min(70vw,250px);scroll-snap-align:start;position:relative}
 main .instant-deals .quick-deal-image{height:110px}

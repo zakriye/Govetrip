@@ -414,9 +414,13 @@
     var url = 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
     if (formEl.dataset.package) {
       var city = toInput.value.replace(/\s*\(.*$/, '');
-      var hq = new URLSearchParams({ ss: city, checkin: state.depart, checkout: oneway() ? addDays(state.depart, 7) : state.ret, group_adults: pax.adults, group_children: pax.children, no_rooms: 1, selected_currency: currency() });
+      var kids = [], k;
+      for (k = 0; k < pax.children; k++) kids.push(8);
+      for (k = 0; k < pax.infants; k++) kids.push(1);
+      var hotelOpts = { checkIn: state.depart, checkOut: oneway() ? addDays(state.depart, 7) : state.ret, adults: pax.adults, childAges: kids, currency: currency(), sub: 'package' };
       $('#pcPkgFlight').href = url;
-      $('#pcPkgHotel').href = 'https://www.booking.com/searchresults.html?' + hq.toString();
+      $('#pcPkgHotel').href = window.gvtHotelUrl(Object.assign({ place: city }, hotelOpts));
+      if (window.gvtResolvePlace) window.gvtResolvePlace(city).then(function (p) { if (p && p.label) $('#pcPkgHotel').href = window.gvtHotelUrl(Object.assign({ place: p.label }, hotelOpts)); });
       $('#pcPkgHotel').textContent = oneway() ? t('2. Hotel (7 nights)') : t('2. Hotel');
       $('#pcPackage').hidden = false;
       $('#pcPackage').scrollIntoView({ block: 'nearest' });

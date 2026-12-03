@@ -156,9 +156,11 @@
     var q = new URLSearchParams({ service: 'flights', from: from.code, to: to.code, departure: iso(dates.dep), return: iso(dates.ret), tripType: 'round', travelers: '2' });
     return pre + '/results.html?' + q.toString();
   }
+  var COUNTRY = { PAR: 'France', LON: 'United Kingdom', BCN: 'Spain', ROM: 'Italy', AMS: 'Netherlands', BER: 'Germany', MAD: 'Spain', LIS: 'Portugal', PRG: 'Czech Republic', VIE: 'Austria', CPH: 'Denmark', STO: 'Sweden', TLL: 'Estonia', RIX: 'Latvia', WAW: 'Poland', ATH: 'Greece', IST: 'Turkey', DUB: 'Ireland', BUD: 'Hungary', MIL: 'Italy', OSL: 'Norway', BRU: 'Belgium', ZRH: 'Switzerland', MUC: 'Germany', FRA: 'Germany', HAM: 'Germany', KRK: 'Poland', VNO: 'Lithuania', EDI: 'United Kingdom', MAN: 'United Kingdom', NCE: 'France', VCE: 'Italy', FLR: 'Italy', PMI: 'Spain', AGP: 'Spain', TFS: 'Spain', LPA: 'Spain', DXB: 'United Arab Emirates', NYC: 'United States', BKK: 'Thailand', HEL: 'Finland', TKU: 'Finland', TMP: 'Finland', OUL: 'Finland' };
   function hotelLink(place, dates) {
-    var q = new URLSearchParams({ ss: place.en, checkin: iso(dates.dep), checkout: iso(dates.ret), group_adults: '2', no_rooms: '1' });
-    return 'https://www.booking.com/searchresults.html?' + q.toString();
+    var city = place.en + (COUNTRY[place.code] ? ', ' + COUNTRY[place.code] : '');
+    if (typeof window.gvtHotelUrl === 'function') return window.gvtHotelUrl({ place: city, checkIn: iso(dates.dep), checkOut: iso(dates.ret), adults: 2, sub: 'assistant' });
+    return 'https://search.hotellook.com/hotels?destination=' + encodeURIComponent(city) + '&checkIn=' + iso(dates.dep) + '&checkOut=' + iso(dates.ret) + '&adults=2&marker=293373.assistant';
   }
 
   function respond(text) {

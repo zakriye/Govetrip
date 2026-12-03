@@ -1286,6 +1286,43 @@ function formatDateInput(date) {
   return `${year}-${month}-${day}`;
 }
 
+// Hotel and holiday-home searches go through Hotellook (Travelpayouts): it forwards to the booking partner with our tracking marker.
+const GVT_MARKER = '293373';
+
+function gvtHotelUrl(options) {
+  const o = options || {};
+  const query = new URLSearchParams();
+  // "City, Country" resolves to the city; a bare airport/city code can resolve to an airport (BKK), so the code is only a fallback.
+  query.set('destination', o.place || o.code || '');
+  if (o.checkIn) query.set('checkIn', o.checkIn);
+  if (o.checkOut) query.set('checkOut', o.checkOut);
+  query.set('adults', String(Math.max(1, parseInt(o.adults, 10) || 2)));
+  if (o.childAges && o.childAges.length) query.set('children', o.childAges.join(','));
+  query.set('currency', String(o.currency || (typeof currentProfile !== 'undefined' && currentProfile.currency) || 'EUR').toLowerCase());
+  query.set('language', (document.documentElement.lang || 'en').slice(0, 2));
+  query.set('marker', GVT_MARKER + (o.sub ? '.' + o.sub : ''));
+  return 'https://search.hotellook.com/hotels?' + query.toString();
+}
+window.gvtHotelUrl = gvtHotelUrl;
+
+// Turns free text ("Lisbon", "Lontoo", "Lisbon (LIS)") into { code, name, country, label: "City, Country" } for hotel searches.
+function gvtResolvePlace(text) {
+  const value = String(text || '').trim();
+  if (value.length < 2) return Promise.resolve(null);
+  if (value.includes(',')) return Promise.resolve({ label: value });
+  const term = value.replace(/\s*\(.*$/, '').trim();
+  if (term.length < 2) return Promise.resolve({ label: value });
+  const fallback = { label: term };
+  const lookup = fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(term) + '&locale=en&types[]=city')
+    .then((response) => response.json())
+    .then((items) => (items && items.length
+      ? { code: items[0].code, name: items[0].name, country: items[0].country_name, label: items[0].name + (items[0].country_name ? ', ' + items[0].country_name : '') }
+      : fallback))
+    .catch(() => fallback);
+  return Promise.race([lookup, new Promise((resolve) => setTimeout(() => resolve(fallback), 2500))]);
+}
+window.gvtResolvePlace = gvtResolvePlace;
+
 function initServiceSearch() {
   document.querySelectorAll('[data-service-search]').forEach((form) => {
     const dateInputs = [...form.querySelectorAll('input[type="date"]')];
@@ -1315,15 +1352,17 @@ function initServiceSearch() {
       const data = Object.fromEntries(new FormData(form));
       const service = form.dataset.serviceSearch;
       if (service === 'hotels' || service === 'stays') {
-        const query = new URLSearchParams({
-          ss: data.destination,
-          checkin: data.checkIn,
-          checkout: data.checkOut,
-          group_adults: data.guests || '2',
-          no_rooms: '1',
-          selected_currency: currentProfile.currency
+        const typed = form.querySelector('[name="destination"]');
+        (typed && typed.dataset.place ? Promise.resolve({ label: typed.dataset.place }) : gvtResolvePlace(data.destination)).then((place) => {
+          window.location.href = gvtHotelUrl({
+            place: place ? place.label : data.destination,
+            checkIn: data.checkIn,
+            checkOut: data.checkOut,
+            adults: data.guests || '2',
+            childAges: form.dataset.childAges ? form.dataset.childAges.split(',') : [],
+            sub: service
+          });
         });
-        window.location.href = `https://www.booking.com/searchresults.html?${query.toString()}`;
         return;
       }
       window.location.href = `results.html?${params.toString()}`;
@@ -1343,20 +1382,21 @@ function initHotelOfferLinks() {
   const updateLinks = () => {
     if (!checkIn.value || !checkOut.value) return;
     links.forEach((link) => {
-      const query = new URLSearchParams({
-        ss: link.dataset.hotelOffer,
-        checkin: checkIn.value,
-        checkout: checkOut.value,
-        group_adults: guests.value || '2',
-        no_rooms: '1',
-        selected_currency: currentProfile.currency
+      link.href = gvtHotelUrl({
+        place: link.dataset.place || link.dataset.hotelOffer,
+        checkIn: checkIn.value,
+        checkOut: checkOut.value,
+        adults: guests.value || '2',
+        childAges: form.dataset.childAges ? form.dataset.childAges.split(',') : [],
+        sub: 'offer-hotels'
       });
-      link.href = `https://www.booking.com/searchresults.html?${query.toString()}`;
     });
   };
 
   form.addEventListener('input', updateLinks);
   form.addEventListener('change', updateLinks);
+  form.addEventListener('gvt-guests', updateLinks);
+  window.addEventListener('gvt-currency', updateLinks);
   updateLinks();
 }
 
@@ -1379,20 +1419,20 @@ function initStayOfferLinks() {
     }
 
     links.forEach((link) => {
-      const query = new URLSearchParams({
-        ss: link.dataset.stayOffer,
-        checkin: firstNight,
-        checkout: lastNight,
-        group_adults: guests.value || '2',
-        no_rooms: '1',
-        selected_currency: currentProfile.currency
+      link.href = gvtHotelUrl({
+        place: link.dataset.place || link.dataset.stayOffer,
+        checkIn: firstNight,
+        checkOut: lastNight,
+        adults: guests.value || '2',
+        childAges: form.dataset.childAges ? form.dataset.childAges.split(',') : [],
+        sub: 'offer-stays'
       });
-      link.href = `https://www.booking.com/searchresults.html?${query.toString()}`;
     });
   };
 
   form.addEventListener('input', updateLinks);
   form.addEventListener('change', updateLinks);
+  form.addEventListener('gvt-guests', updateLinks);
   window.addEventListener('gvt-currency', updateLinks);
   updateLinks();
 }
@@ -1424,6 +1464,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const s = document.createElement('script');
     s.src = me.getAttribute('src').replace('app.js', 'account.js');
     s.defer = true; s.dataset.account = '1';
+    document.head.appendChild(s);
+  })();
+  (() => {
+    if (!document.querySelector('[data-service-search="hotels"],[data-service-search="stays"],#carSearch,.results-card')) return;
+    const me = document.querySelector('script[src*="app.js"]');
+    if (!me || document.querySelector('script[data-trip]')) return;
+    const s = document.createElement('script');
+    s.src = me.getAttribute('src').replace('app.js', 'trip-plus.js');
+    s.defer = true; s.dataset.trip = '1';
     document.head.appendChild(s);
   })();
   document.querySelectorAll('input[aria-label]').forEach((input) => { input.dataset.field = input.getAttribute('aria-label'); });

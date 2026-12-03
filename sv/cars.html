@@ -5,10 +5,10 @@
     <title>Hyrbilar | Jämför priser på hyrbil | GoVeTrip</title>
     <meta name="description" content="Jämför hyrbilspriser på flygplatser och i städer över hela världen. Se aktuella erbjudanden och tillgänglighet hos vår hyrbilspartner." />
     <link rel="canonical" href="https://www.govetrip.com/sv/cars.html" />
-    <link rel="icon" href="/favicon.ico?v=lang107-20261203" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang107-20261203" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang107-20261203" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang107-20261203" />
+    <link rel="icon" href="/favicon.ico?v=lang108-20261203" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang108-20261203" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang108-20261203" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang108-20261203" />
 <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GoVeTrip" />
     <meta property="og:title" content="Hyrbilar | Jämför priser på hyrbil | GoVeTrip" />
@@ -18,7 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Hyrbilar | Jämför priser på hyrbil | GoVeTrip" />
     <meta name="twitter:description" content="Jämför hyrbilspriser på flygplatser och i städer över hela världen. Se aktuella erbjudanden och tillgänglighet hos vår hyrbilspartner." />
-    <meta name="twitter:image" content="https://www.govetrip.com/assets/bangkok-skyline.jpg" /><link rel="stylesheet" href="/styles.css?v=lang107-20261203" />
+    <meta name="twitter:image" content="https://www.govetrip.com/assets/bangkok-skyline.jpg" /><link rel="stylesheet" href="/styles.css?v=lang108-20261203" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.govetrip.com/sv/cars.html#webpage","url":"https://www.govetrip.com/sv/cars.html","name":"Car Rentals | Compare Rental Car Prices | GoVeTrip","description":"Compare rental car prices at airports and in cities worldwide. Check current offers and availability with our rental partner.","isPartOf":{"@id":"https://www.govetrip.com/#website"},"publisher":{"@id":"https://www.govetrip.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.govetrip.com/"},{"@type":"ListItem","position":2,"name":"Car Rentals","item":"https://www.govetrip.com/sv/cars.html"}]}]}</script>
   
     <meta property="og:locale" content="sv_SE" />
@@ -108,6 +108,22 @@
         }
         bind('carPickup', 'carPickupList', 'pick');
         bind('carDrop', 'carDropList', 'drop');
+        var touched = false;
+        ['carPickup', 'carPickDate', 'carDropDate'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', function (e) { if (e.isTrusted) touched = true; });
+        });
+        // Lets trip-plus.js start the form from the traveller's latest flight search.
+        window.gvtCarForm = {
+          touched: function () { return touched; },
+          fill: function (label, id, dep, ret) {
+            document.getElementById('carPickup').value = label; ids.pick = String(id);
+            if (dep) { pd.value = dep; dd.min = dep; dd.value = ret && ret > dep ? ret : dep; }
+          },
+          clear: function () {
+            document.getElementById('carPickup').value = ''; ids.pick = '';
+            pd.value = iso(a); dd.value = iso(b); dd.min = iso(now);
+          }
+        };
         document.getElementById('carDiffDrop').addEventListener('change', function (e) { document.getElementById('carDropWrap').hidden = !e.target.checked; });
         document.addEventListener('DOMContentLoaded', function () {
           Array.prototype.forEach.call(document.querySelectorAll('.car-offer-card'), function (card) {
@@ -181,5 +197,5 @@
 </div></section>
 </main>
   </body>
-  <script src="/app.js?v=lang107-20261203"></script>
+  <script src="/app.js?v=lang108-20261203"></script>
 </html>

@@ -4033,3 +4033,45 @@ body:has(.results-card) .results-card .result-summary{display:none}
 .pc-trip{min-height:38px;align-items:center}.pc-paxbtn{min-height:38px;min-width:150px;white-space:nowrap}
 
 @media(min-width:761px){#pcForm.pc-bar{min-height:175px}}
+
+/* trip-plus.js: flight-results extras, cross-sell and hotel form helpers */
+.gvt-extras{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 14px}
+.gvt-live{flex:1 1 340px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0;padding:10px 14px;border-radius:12px;background:#eef3fc;color:#122a56!important;font-weight:600;font-size:.95rem}
+.gvt-live.is-none{background:#fff6e0;color:#7a5600!important}
+.gvt-live .btn{padding:8px 16px;font-size:.92rem;white-space:nowrap}
+.gvt-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gvt-act{border:1px solid #d5deef;background:#fff;color:#122a56;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.gvt-act:hover{border-color:#122a56}
+.gvt-act-msg{flex-basis:100%;margin:0;font-size:.9rem;color:#0d6b34!important;font-weight:600}
+.gvt-badge-alt{background:#eceff5;color:#4a5670}
+.gvt-xsell{margin:0 0 18px;padding:14px 16px;border:1px solid #d9e2f2;border-radius:16px;background:#fff}
+.gvt-xsell-h{margin:0 0 10px;font-size:1rem;color:#122a56}
+.gvt-xsell-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gvt-xsell-card{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #e0e7f3;border-radius:12px;background:#f8faff;color:#122a56;text-decoration:none}
+.gvt-xsell-card:hover{border-color:#2d6cff;background:#fff}
+.gvt-xsell-ico{font-size:1.5rem;line-height:1}
+.gvt-xsell-tx{display:grid;gap:2px;min-width:0}
+.gvt-xsell-tx strong{font-size:.95rem}
+.gvt-xsell-tx small{color:#5a6785;font-size:.8rem}
+@media(max-width:720px){.gvt-xsell-row{display:flex;gap:8px;overflow-x:auto}.gvt-xsell-card{flex:0 0 74%}}
+.gvt-sel-hidden{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.gvt-guest-btn{display:block;width:100%;box-sizing:border-box;min-height:3rem;padding:.82rem .9rem;border:1px solid #d6dde7;border-radius:.45rem;background:#fff;color:var(--ink,#151f30);font:inherit;text-align:left;cursor:pointer}
+.gvt-guest-btn::after{content:"\25BE";float:right;opacity:.6}
+.gvt-guest-pop{position:absolute;z-index:30;width:min(320px,100%);box-sizing:border-box;display:grid;gap:12px;padding:14px;background:#fff;border:1px solid #d5deef;border-radius:14px;box-shadow:0 12px 32px rgba(18,42,86,.18)}
+.gvt-guest-pop[hidden],.gvt-ac[hidden]{display:none}
+.gvt-guest-row,.gvt-guest-age{display:flex!important;align-items:center;justify-content:space-between;gap:12px;font-weight:700;color:#122a56}
+.gvt-guest-age span{margin:0!important;color:#122a56!important}
+.gvt-guest-age select{width:auto;min-width:110px}
+.gvt-guest-step{display:flex;align-items:center;gap:12px}
+.gvt-guest-step button{width:36px;height:36px;border:1px solid #cbd5e5;border-radius:50%;background:#fff;color:#122a56;font-size:1.2rem;line-height:1;cursor:pointer}
+.gvt-guest-step button:disabled{opacity:.35;cursor:default}
+.gvt-guest-step b{min-width:1.5em;text-align:center}
+.gvt-guest-done{width:100%}
+.gvt-ac-host{position:relative}
+.gvt-ac{position:absolute;z-index:25;top:100%;right:0;left:0;max-height:260px;margin:2px 0 0;padding:4px;overflow:auto;list-style:none;background:#fff;border:1px solid #cfd8e6;border-radius:10px;box-shadow:0 10px 30px rgba(19,43,81,.18)}
+.gvt-ac li{padding:10px 12px;border-radius:8px;color:#151f30;font-size:.95rem;font-weight:400;cursor:pointer}
+.gvt-ac li small{display:block;color:#6f7e96}
+.gvt-ac li:hover,.gvt-ac li.on{background:#eff4fb}
+.gvt-nights{font-style:normal;font-weight:600;color:#9ec5ff}
+.gvt-prefill{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#e8f8ee;color:#0d6b34!important;font-size:.9rem;font-weight:600}
+.gvt-link{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}

@@ -494,5 +494,7 @@
   "Destination tips and popular routes.": "Tips over bestemmingen en populaire routes.",
   "See cheap destinations on a map.": "Bekijk goedkope bestemmingen op de kaart.",
   "Book things to do at your destination.": "Boek activiteiten op je bestemming.",
-  "Popular flight routes": "Populaire vliegroutes"
+  "Popular flight routes": "Populaire vliegroutes",
+  "The IP-based lookup is made from your browser to a location service (ipapi.co, or get.geojs.io when choosing your language), so your IP address is shared with that provider under its own privacy policy. The approximate result is stored only in your browser.": "De op IP gebaseerde opzoeking gebeurt vanuit je browser bij een locatiedienst (ipapi.co, of get.geojs.io bij het kiezen van je taal), waardoor je IP-adres wordt gedeeld met die aanbieder volgens zijn eigen privacybeleid. Het geschatte resultaat wordt alleen in je browser opgeslagen.",
+  "Your recent flight searches and latest trip details (destination, dates and number of travelers) are also saved only in your browser, so that hotel, holiday-home and car searches can start with the same details. You can remove them at any time by clearing your browser data.": "Je recente vluchtzoekopdrachten en de gegevens van je laatste reis (bestemming, data en aantal reizigers) worden ook alleen in je browser opgeslagen, zodat zoekopdrachten voor hotels, vakantiewoningen en huurauto's met dezelfde gegevens kunnen beginnen. Je kunt ze op elk moment verwijderen door je browsergegevens te wissen."
 }

@@ -494,5 +494,7 @@
   "Destination tips and popular routes.": "Dicas de destinos e rotas populares.",
   "See cheap destinations on a map.": "Veja destinos baratos no mapa.",
   "Book things to do at your destination.": "Reserve atividades no seu destino.",
-  "Popular flight routes": "Rotas de voo populares"
+  "Popular flight routes": "Rotas de voo populares",
+  "The IP-based lookup is made from your browser to a location service (ipapi.co, or get.geojs.io when choosing your language), so your IP address is shared with that provider under its own privacy policy. The approximate result is stored only in your browser.": "A pesquisa baseada no IP é feita a partir do seu navegador junto de um serviço de localização (ipapi.co, ou get.geojs.io ao escolher o idioma), pelo que o seu endereço IP é partilhado com esse fornecedor de acordo com a sua própria política de privacidade. O resultado aproximado é guardado apenas no seu navegador.",
+  "Your recent flight searches and latest trip details (destination, dates and number of travelers) are also saved only in your browser, so that hotel, holiday-home and car searches can start with the same details. You can remove them at any time by clearing your browser data.": "As suas pesquisas de voos recentes e os dados da sua última viagem (destino, datas e número de viajantes) também são guardados apenas no seu navegador, para que as pesquisas de hotéis, alojamentos de férias e carros de aluguer possam começar com os mesmos dados. Pode removê-los a qualquer momento limpando os dados do navegador."
 }

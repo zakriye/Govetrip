@@ -63,21 +63,14 @@
       : (tr('Search flights →', 'Katso lennot →'));
     return a;
   }
+  var COUNTRY = { PAR: 'France', LON: 'United Kingdom', BCN: 'Spain', ROM: 'Italy', AMS: 'Netherlands', BER: 'Germany', MAD: 'Spain', LIS: 'Portugal', PRG: 'Czech Republic', VIE: 'Austria', CPH: 'Denmark', STO: 'Sweden', TLL: 'Estonia', RIX: 'Latvia', WAW: 'Poland', ATH: 'Greece', IST: 'Turkey', DUB: 'Ireland', BUD: 'Hungary', MIL: 'Italy', TKU: 'Finland', OUL: 'Finland', KUO: 'Finland', AGP: 'Spain', AYT: 'Turkey', HAN: 'Vietnam', SPU: 'Croatia', NCE: 'France', MNL: 'Philippines', LPA: 'Spain', TIA: 'Albania' };
   function packageCard(o, d, name, hit) {
-    var dates = tripDates(hit), wrapper = document.createElement('div'), query = new URLSearchParams({
-      ss: name,
-      checkin: dateKey(dates.depart),
-      checkout: dateKey(dates.ret),
-      group_adults: 1,
-      group_children: 0,
-      no_rooms: 1,
-      selected_currency: cur()
-    });
+    var dates = tripDates(hit), wrapper = document.createElement('div');
     wrapper.className = 'package-offer';
     wrapper.appendChild(card(o, d, name, hit));
     var hotel = document.createElement('a');
     hotel.className = 'package-hotel-link';
-    hotel.href = 'https://www.booking.com/searchresults.html?' + query.toString();
+    hotel.href = window.gvtHotelUrl({ place: name + (COUNTRY[d] ? ', ' + COUNTRY[d] : ''), checkIn: dateKey(dates.depart), checkOut: dateKey(dates.ret), adults: 1, currency: cur(), sub: 'package' });
     hotel.target = '_blank';
     hotel.rel = 'sponsored noopener';
     hotel.textContent = tr('Find hotels for these dates →', 'Hae hotellit samoille päiville →');

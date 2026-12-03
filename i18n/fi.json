@@ -496,5 +496,7 @@
   "Destination tips and popular routes.": "Vinkkejä kohteisiin ja suosittuja reittejä.",
   "See cheap destinations on a map.": "Katso edulliset kohteet kartalta.",
   "Book things to do at your destination.": "Varaa tekemistä kohteessa.",
-  "Popular flight routes": "Suositut lentoreitit"
+  "Popular flight routes": "Suositut lentoreitit",
+  "The IP-based lookup is made from your browser to a location service (ipapi.co, or get.geojs.io when choosing your language), so your IP address is shared with that provider under its own privacy policy. The approximate result is stored only in your browser.": "IP-osoitteeseen perustuva haku tehdään selaimestasi sijaintipalveluun (ipapi.co tai kielen valinnassa get.geojs.io), joten IP-osoitteesi jaetaan kyseisen palveluntarjoajan kanssa sen oman tietosuojakäytännön mukaisesti. Likimääräinen tulos tallennetaan vain selaimeesi.",
+  "Your recent flight searches and latest trip details (destination, dates and number of travelers) are also saved only in your browser, so that hotel, holiday-home and car searches can start with the same details. You can remove them at any time by clearing your browser data.": "Viimeisimmät lentohakusi ja uusimman matkasi tiedot (kohde, päivämäärät ja matkustajien määrä) tallennetaan myös vain selaimeesi, jotta hotelli-, loma-asunto- ja vuokra-autohaut voivat alkaa samoilla tiedoilla. Voit poistaa ne milloin tahansa tyhjentämällä selaimen tiedot."
 }

@@ -6,11 +6,11 @@
     <title>Résultats de recherche | GoVeTrip</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://www.govetrip.com/fr/results.html" />
-    <link rel="icon" href="/favicon.ico?v=lang107-20261203" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang107-20261203" />
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang107-20261203" />
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang107-20261203" />
-<link rel="stylesheet" href="/styles.css?v=lang107-20261203" />
+    <link rel="icon" href="/favicon.ico?v=lang108-20261203" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang108-20261203" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang108-20261203" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang108-20261203" />
+<link rel="stylesheet" href="/styles.css?v=lang108-20261203" />
   
     <meta property="og:locale" content="fr_FR" />
   </head>
@@ -37,8 +37,8 @@
         var service = params.get('service') || 'flights';
         var config = {
           flights: { label: 'Flights', title: 'Compare flight options before you book.', partner: 'Aviasales', url: 'https://aviasales.tpm.lv/kG8FZBWw' },
-          hotels: { label: 'Hotels', title: 'Compare stays before you book.', partner: 'Booking.com', url: 'https://www.booking.com/searchresults.html' },
-          stays: { label: 'Holiday homes', title: 'Compare holiday homes before you book.', partner: 'Booking.com', url: 'https://www.booking.com/searchresults.html' },
+          hotels: { label: 'Hotels', title: 'Compare stays before you book.', partner: 'Booking.com', url: 'https://search.hotellook.com/hotels' },
+          stays: { label: 'Holiday homes', title: 'Compare holiday homes before you book.', partner: 'Booking.com', url: 'https://search.hotellook.com/hotels' },
           cars: { label: 'Car rentals', title: 'Compare rental cars before you book.', partner: 'EconomyBookings', url: 'https://tpwdgt.com/r?trs=573176&marker=293373.293373&p=4480&source_type=customlink&type=click&campaign_id=10&locale=en' },
           packages: { label: 'Package trips', title: 'Explore package trip options.', partner: 'Travel partner', url: 'https://aviasales.tpm.lv/kG8FZBWw' }
         }[service] || { label: 'Travel', title: 'Compare travel options before you book.', partner: 'Travel partner', url: 'https://aviasales.tpm.lv/kG8FZBWw' };
@@ -73,6 +73,7 @@
         query.delete('service');
         var queryString = query.toString();
         var link = document.getElementById('continueBooking');
+        var hotelPlaceReady = null;
         var cities = { helsinki: 'HEL', paris: 'PAR', london: 'LON', stockholm: 'STO', oslo: 'OSL', copenhagen: 'CPH', berlin: 'BER', rome: 'ROM', madrid: 'MAD', barcelona: 'BCN', lisbon: 'LIS', amsterdam: 'AMS', bangkok: 'BKK', 'new york': 'NYC', tallinn: 'TLL', riga: 'RIX', vienna: 'VIE', prague: 'PRG', athens: 'ATH', dubai: 'DXB', istanbul: 'IST', frankfurt: 'FRA', munich: 'MUC', milan: 'MIL', warsaw: 'WAW', zurich: 'ZRH', brussels: 'BRU', tokyo: 'TYO', singapore: 'SIN', tampere: 'TMP', turku: 'TKU', oulu: 'OUL', rovaniemi: 'RVN' };
         function iata(value) {
           if (!value) return '';
@@ -104,15 +105,23 @@
         } else if (service === 'cars') {
           link.href = config.url + '&u=' + encodeURIComponent('https://www.economybookings.com/en/cars');
         } else if (service === 'hotels' || service === 'stays') {
-          var bookingQuery = new URLSearchParams({
-            ss: params.get('destination') || '',
-            checkin: params.get('checkIn') || '',
-            checkout: params.get('checkOut') || '',
-            group_adults: params.get('guests') || '2',
-            no_rooms: '1',
-            selected_currency: params.get('currency') || 'EUR'
-          });
-          link.href = params.get('destination') ? config.url + '?' + bookingQuery.toString() : 'https://www.booking.com/';
+          var hotelHref = function (place) {
+            var hq = new URLSearchParams({ destination: place, adults: params.get('guests') || '2', currency: currency, language: (document.documentElement.lang || 'en').slice(0, 2), marker: '293373.results-' + service });
+            if (params.get('checkIn')) hq.set('checkIn', params.get('checkIn'));
+            if (params.get('checkOut')) hq.set('checkOut', params.get('checkOut'));
+            if (params.get('children')) hq.set('children', params.get('children'));
+            return config.url + '?' + hq.toString();
+          };
+          link.href = params.get('destination') ? hotelHref(params.get('destination')) : config.url + '?marker=293373.results-' + service;
+          if (params.get('destination') && params.get('destination').indexOf(',') < 0) {
+            var hotelTerm = params.get('destination').replace(/\s*\(.*$/, '').trim();
+            var hotelLookup = fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(hotelTerm) + '&locale=en&types[]=city')
+              .then(function (r) { return r.json(); })
+              .then(function (items) { return items && items.length ? items[0].name + (items[0].country_name ? ', ' + items[0].country_name : '') : hotelTerm; })
+              .catch(function () { return hotelTerm; });
+            hotelPlaceReady = Promise.race([hotelLookup, new Promise(function (res) { setTimeout(function () { res(hotelTerm); }, 2500); })])
+              .then(function (place) { link.href = hotelHref(place); });
+          }
         } else {
           link.href = queryString ? config.url + '?' + queryString : config.url;
         }
@@ -129,11 +138,12 @@
               rl = rl.filter(function (r) { return r && r.url && !(r.fc === origin && r.tc === dest && r.depart === dp && r.ret === rt); });
               rl.unshift({ from: nm ? nm.from : origin, to: nm ? nm.to : dest, fc: origin, tc: dest, depart: dp, ret: rt, pax: parseInt(params.get('travelers'), 10) || 1, url: window.location.href.replace(window.location.origin, '').replace(/^\/(?:[a-z]{2}\/)?/, '') });
               localStorage.setItem(RK, JSON.stringify(rl.slice(0, 4)));
+              localStorage.setItem('gvtTrip', JSON.stringify({ from: origin, to: dest, name: nm ? nm.to : '', depart: dp, ret: rt, adults: parseInt(params.get('travelers'), 10) || 1, children: parseInt(params.get('children'), 10) || 0, infants: parseInt(params.get('infants'), 10) || 0, currency: currency, ts: Date.now() }));
             }
           } catch (e) {}
           showFlights(origin, dest, params.get('departure'), back ? params.get('return') : '', parseInt(params.get('travelers'), 10) || 1, currency, goPartner);
         } else if (ready && !params.get('stay')) {
-          goPartner();
+          if (hotelPlaceReady) hotelPlaceReady.then(goPartner); else goPartner();
         }
         function showFlights(o, d, dep, ret, pax, cur, fallback) {
           var lang = (document.documentElement.lang || 'en').slice(0, 2);
@@ -180,10 +190,15 @@
           function fmtDur(m) { return m > 0 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : ''; }
           function stopsText(n) { return n === 0 ? T.nonstop : n + ' ' + (n === 1 ? T.stop : T.stops); }
           function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-          function dealLink(t) {
-            var target = 'https://www.aviasales.com/search/' + o + dm(t.departure.slice(0, 10)) + d + (t.return ? dm(t.return.slice(0, 10)) : '') + pax + '?currency=' + cur;
+          function paxCode() {
+            var q = new URLSearchParams(window.location.search), ch = parseInt(q.get('children'), 10) || 0, inf = parseInt(q.get('infants'), 10) || 0;
+            return (pax + '' + ch + inf).replace(/0+$/, '');
+          }
+          function aviasalesLink(depDay, retDay) {
+            var target = 'https://www.aviasales.com/search/' + o + dm(depDay) + d + (retDay ? dm(retDay) : '') + paxCode() + '?currency=' + cur;
             return 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent(target);
           }
+          function dealLink(t) { return aviasalesLink(t.departure.slice(0, 10), t.return ? t.return.slice(0, 10) : ''); }
           function leg(label, from, to, iso, dur, stops) {
             var row = el('div', 'gvt-leg');
             row.appendChild(el('span', 'gvt-leg-label', label));
@@ -561,6 +576,8 @@
             mainCol.appendChild(tabs); mainCol.appendChild(count); mainCol.appendChild(list);
             layout.appendChild(side); layout.appendChild(mainCol);
             box.appendChild(layout);
+            var tripUI = null;
+            function isExact(t) { return t.departure.slice(0, 10) === curDep && (!curRet || (t.return && t.return.slice(0, 10) === curRet)); }
             function draw() {
               list.textContent = '';
               var sk = Object.keys(stopSel), ak = Object.keys(airSel);
@@ -579,6 +596,7 @@
                 if (t === bestT) air.appendChild(el('span', 'gvt-badge gvt-badge-best', T.best));
                 if (t === cheapT) air.appendChild(el('span', 'gvt-badge gvt-badge-cheap', T.cheapest));
                 if (t === fastT) air.appendChild(el('span', 'gvt-badge gvt-badge-fast', T.fastest));
+                if (tripUI && !isExact(t)) air.appendChild(el('span', 'gvt-badge gvt-badge-alt', tripUI.t('otherDates')));
                 left.appendChild(air);
                 left.appendChild(leg(T.out, t.originAirport, t.destinationAirport, t.departure, t.durationTo, t.transfers));
                 if (t.return) left.appendChild(leg(T.back, t.destinationAirport, t.originAirport, t.return, t.durationBack, t.returnTransfers));
@@ -601,10 +619,22 @@
               });
             }
             draw();
+            var tripCtx = { to: d, name: nmTo, depart: curDep, ret: curRet, adults: pax, children: curCh, infants: curIn, currency: cur };
+            (window.gvtTripQ = window.gvtTripQ || []).push(function (ui) {
+              tripUI = ui;
+              var extras = el('div', 'gvt-extras'), act = el('div', 'gvt-actions');
+              extras.appendChild(ui.live(aviasalesLink(curDep, curRet), curDep, curRet, all.some(isExact)));
+              ui.actions(act, { origin: o, dest: d, month: curDep.slice(0, 7), currency: cur, title: document.title });
+              extras.appendChild(act);
+              box.insertBefore(extras, box.querySelector('.gvt-bars') || layout);
+              var xs = ui.xsell(tripCtx);
+              if (xs) box.insertBefore(xs, layout);
+              draw();
+            });
           }
         }
       })();
     </script>
   </body>
-  <script src="/app.js?v=lang107-20261203"></script>
+  <script src="/app.js?v=lang108-20261203"></script>
 </html>

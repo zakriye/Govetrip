@@ -8,6 +8,7 @@ import shutil
 import sys
 from datetime import date
 from html import escape
+from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from local_routes import ORIGIN_LANG, ORIGIN_LANGS, HREFLANG, TEXT, city, local_path
@@ -102,14 +103,14 @@ def head(title, desc, path, extra_ld, robots='index,follow', lang='en', alts=Non
         '<title>%(t)s</title>\n<meta name="description" content="%(d)s" />\n'
         '<meta name="robots" content="%(r)s, max-image-preview:large" />\n'
         '<link rel="canonical" href="%(u)s" />\n'
-        '<link rel="icon" href="/favicon.ico?v=lang107-20261203" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang107-20261203" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang107-20261203" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang107-20261203" />\n'
+        '<link rel="icon" href="/favicon.ico?v=lang108-20261203" sizes="any" /><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang108-20261203" /><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang108-20261203" /><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang108-20261203" />\n'
         '%(alt)s\n'
         '<meta property="og:type" content="website" /><meta property="og:site_name" content="GoVeTrip" /><meta property="og:locale" content="%(loc)s" />\n'
         '<meta property="og:title" content="%(t)s" /><meta property="og:description" content="%(d)s" />\n'
         '<meta property="og:url" content="%(u)s" /><meta property="og:image" content="%(s)s/assets/bangkok-skyline.jpg" />\n'
         '<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="%(t)s" />\n'
         '<meta name="twitter:description" content="%(d)s" />\n'
-        '<link rel="stylesheet" href="/styles.css?v=lang107-20261203" />\n%(ld)s\n</head>\n'
+        '<link rel="stylesheet" href="/styles.css?v=lang108-20261203" />\n%(ld)s\n</head>\n'
     ) % {'t': escape(title), 'd': escape(desc), 'r': robots, 'u': url, 's': SITE, 'ld': ld, 'lang': lang, 'alt': alt_html, 'loc': locale}
 
 
@@ -147,15 +148,21 @@ def faq_html(faqs):
     return '<h2>Frequently asked questions</h2>' + ''.join('<h3>%s</h3><p>%s</p>' % (escape(q), escape(a)) for q, a in faqs)
 
 
+HOTEL_COUNTRY = {d[1]: d[2] for d in DESTINATIONS}
+HOTEL_COUNTRY.update({'Helsinki': 'Finland', 'Turku': 'Finland', 'Tampere': 'Finland', 'Oulu': 'Finland'})
+
+
 def booking(city):
-    return 'https://www.booking.com/searchresults.html?ss=' + city.replace(' ', '+')
+    # Hotellook (Travelpayouts) forwards to the booking partner with our marker; "City, Country" makes it land on the city, not an airport.
+    place = city + (', ' + HOTEL_COUNTRY[city] if city in HOTEL_COUNTRY else '')
+    return 'https://search.hotellook.com/hotels?destination=' + quote(place) + '&amp;marker=293373.seo'
 
 
 def write(path, content):
     full = os.path.join(ROOT, path.lstrip('/').replace('/', os.sep))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     if full.endswith('.html') and '</body>' in content:
-        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang107-20261203"></script>\n</body>')
+        content = content.replace('</body>', '<script defer src="/assistant.js?v=lang108-20261203"></script>\n</body>')
     with open(full, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
 

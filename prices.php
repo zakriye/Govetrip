@@ -26,6 +26,12 @@ function travelpayoutsToken(): string
     return '';
 }
 
+function apiBase(): string
+{
+    $base = getenv('GVT_TP_API_BASE');
+    return is_string($base) && $base !== '' ? rtrim($base, '/') : 'https://api.travelpayouts.com';
+}
+
 $origin = strtoupper($_GET['origin'] ?? '');
 $dest = strtoupper($_GET['destination'] ?? '');
 $month = $_GET['month'] ?? '';
@@ -41,7 +47,13 @@ if ($token === '') {
     echo json_encode(['success' => false, 'error' => 'configuration_missing']);
     exit;
 }
-$cache = sys_get_temp_dir() . "/govetrip_{$origin}_{$dest}_{$month}_{$currency}.json";
+// Aviasales has no market for Finland, Sweden, Norway, Denmark and the Baltics, so data for those origins falls back to the
+// Russian market. The US market (aviasales.com, English) holds the searches those travellers make, so it is queried as well.
+$marketParam = strtolower($_GET['market'] ?? '');
+$markets = preg_match('/^[a-z]{2}$/', $marketParam) ? [$marketParam] : ['', 'us'];
+// Prices found through our own marker are very few for a small site, so ask for all prices (own=1 restores the old behaviour).
+$onlyOwn = ($_GET['own'] ?? '') === '1' ? 'true' : 'false';
+$cache = sys_get_temp_dir() . "/govetrip_v2_{$origin}_{$dest}_{$month}_{$currency}_" . ($onlyOwn === 'true' ? 'own' : 'all') . '_' . implode('', $markets) . '.json';
 if (is_file($cache) && time() - filemtime($cache) < 1800) {
     $cached = file_get_contents($cache);
     $cachedData = is_string($cached) ? json_decode($cached, true) : null;
@@ -50,50 +62,67 @@ if (is_file($cache) && time() - filemtime($cache) < 1800) {
         exit;
     }
 }
-$url = 'https://api.travelpayouts.com/v2/prices/month-matrix?' . http_build_query([
-    'currency' => $currency, 'show_to_affiliates' => 'true', 'origin' => $origin,
-    'destination' => $dest, 'month' => $month . '-01',
-]);
-$ch = curl_init($url);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_CONNECTTIMEOUT => 5,
-    CURLOPT_TIMEOUT => 15,
-    CURLOPT_ENCODING => '',
-    CURLOPT_HTTPHEADER => ['X-Access-Token: ' . $token],
-]);
-$body = curl_exec($ch);
-$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$curlError = curl_error($ch);
-curl_close($ch);
-if ($body === false) {
-    error_log('Travelpayouts request failed: ' . $curlError);
-    http_response_code(502);
-    echo json_encode(['success' => false, 'error' => 'upstream']);
-    exit;
+$mh = curl_multi_init();
+$handles = [];
+foreach ($markets as $market) {
+    $params = [
+        'currency' => $currency, 'show_to_affiliates' => $onlyOwn, 'origin' => $origin,
+        'destination' => $dest, 'month' => $month . '-01', 'limit' => 31,
+    ];
+    if ($market !== '') {
+        $params['market'] = $market;
+    }
+    $ch = curl_init(apiBase() . '/v2/prices/month-matrix?' . http_build_query($params));
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_ENCODING => '',
+        CURLOPT_HTTPHEADER => ['X-Access-Token: ' . $token],
+    ]);
+    curl_multi_add_handle($mh, $ch);
+    $handles[$market === '' ? 'auto' : $market] = $ch;
 }
-$data = json_decode($body, true);
-if ($code !== 200 || !is_array($data) || empty($data['success']) || !isset($data['data']) || !is_array($data['data'])) {
-    $apiError = is_array($data) && isset($data['error']) && is_scalar($data['error'])
-        ? substr((string) $data['error'], 0, 200)
-        : 'invalid response';
-    error_log('Travelpayouts API returned HTTP ' . $code . ': ' . $apiError);
-    http_response_code(502);
-    echo json_encode(['success' => false, 'error' => 'upstream']);
-    exit;
-}
+do {
+    $status = curl_multi_exec($mh, $running);
+    if ($running) {
+        curl_multi_select($mh, 1.0);
+    }
+} while ($running && $status === CURLM_OK);
 $days = [];
-foreach ($data['data'] as $row) {
-    if (!is_array($row)) {
+$sources = [];
+$failed = 0;
+foreach ($handles as $label => $ch) {
+    $body = curl_multi_getcontent($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    curl_multi_remove_handle($mh, $ch);
+    curl_close($ch);
+    $data = is_string($body) && $code === 200 ? json_decode($body, true) : null;
+    if (!is_array($data) || empty($data['success']) || !isset($data['data']) || !is_array($data['data'])) {
+        $failed++;
+        error_log('Travelpayouts month-matrix (' . $label . ') failed: HTTP ' . $code . ' ' . $curlError);
         continue;
     }
-    $date = $row['depart_date'] ?? '';
-    $price = $row['value'] ?? null;
-    if ($date && is_numeric($price) && (!isset($days[$date]) || $price < $days[$date])) {
-        $days[$date] = (float) $price;
+    $sources[$label] = count($data['data']);
+    foreach ($data['data'] as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $date = $row['depart_date'] ?? '';
+        $price = $row['value'] ?? null;
+        if ($date && is_numeric($price) && (!isset($days[$date]) || $price < $days[$date])) {
+            $days[$date] = (float) $price;
+        }
     }
 }
-$out = json_encode(['success' => true, 'currency' => $currency, 'days' => (object)$days]);
+curl_multi_close($mh);
+if ($failed === count($handles)) {
+    http_response_code(502);
+    echo json_encode(['success' => false, 'error' => 'upstream']);
+    exit;
+}
+$out = json_encode(['success' => true, 'currency' => $currency, 'days' => (object)$days, 'sources' => (object)$sources]);
 if ($out === false) {
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'response_encoding']);

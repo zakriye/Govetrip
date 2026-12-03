@@ -30,12 +30,18 @@ function fail(int $status, string $error): void
     exit;
 }
 
+function apiBase(): string
+{
+    $base = getenv('GVT_TP_API_BASE');
+    return is_string($base) && $base !== '' ? rtrim($base, '/') : 'https://api.travelpayouts.com';
+}
+
 function fetchMany(string $token, array $queries): array
 {
     $mh = curl_multi_init();
     $handles = [];
     foreach ($queries as $i => $query) {
-        $ch = curl_init('https://api.travelpayouts.com/aviasales/v3/prices_for_dates?' . http_build_query($query));
+        $ch = curl_init(apiBase() . '/aviasales/v3/prices_for_dates?' . http_build_query($query));
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
@@ -79,7 +85,12 @@ if ($token === '') {
     fail(503, 'configuration_missing');
 }
 
-$cache = sys_get_temp_dir() . '/govetrip_fl_' . md5($origin . $dest . $departure . $return . $currency) . '.json';
+// Aviasales has no market for Finland, Sweden, Norway, Denmark and the Baltics, so data for those origins falls back to the
+// Russian market. The US market (aviasales.com, English) holds the searches those travellers make, so it is queried as well.
+$marketParam = strtolower($_GET['market'] ?? '');
+$markets = preg_match('/^[a-z]{2}$/', $marketParam) ? [$marketParam] : ['', 'us'];
+
+$cache = sys_get_temp_dir() . '/govetrip_fl2_' . md5($origin . $dest . $departure . $return . $currency . implode(',', $markets)) . '.json';
 if (is_file($cache) && time() - filemtime($cache) < 900) {
     $cached = file_get_contents($cache);
     if (is_string($cached) && $cached !== '') {
@@ -90,38 +101,68 @@ if (is_file($cache) && time() - filemtime($cache) < 900) {
 
 $base = [
     'origin' => $origin, 'destination' => $dest, 'currency' => $currency,
-    'sorting' => 'price', 'limit' => 100, 'unique' => 'false', 'one_way' => $return === '' ? 'true' : 'false',
+    'sorting' => 'price', 'limit' => 300, 'unique' => 'false', 'one_way' => $return === '' ? 'true' : 'false',
 ];
 $month = substr($departure, 0, 7);
 $nextMonth = date('Y-m', strtotime($month . '-01 +1 month'));
 $retMonth = $return !== '' ? substr($return, 0, 7) : '';
-$queries = [$base + ['departure_at' => $departure] + ($return !== '' ? ['return_at' => $return] : [])];
+$plan = [$base + ['departure_at' => $departure] + ($return !== '' ? ['return_at' => $return] : [])];
 if (strlen($departure) === 10) {
-    $queries[] = $base + ['departure_at' => $month] + ($retMonth !== '' ? ['return_at' => $retMonth] : []);
+    $plan[] = $base + ['departure_at' => $month] + ($retMonth !== '' ? ['return_at' => $retMonth] : []);
 }
-$queries[] = $base + ['departure_at' => $month];
-$queries[] = $base + ['departure_at' => $nextMonth];
+$plan[] = $base + ['departure_at' => $month];
+$plan[] = $base + ['departure_at' => $nextMonth];
+// Sorted by price the cheapest connections can crowd out the nonstop airlines, so ask for nonstop fares separately.
+$plan[] = $base + ['departure_at' => $month, 'direct' => 'true'] + ($retMonth !== '' ? ['return_at' => $retMonth] : []);
+// A one-way search would otherwise send the same month query twice.
+$unique = [];
+foreach ($plan as $query) {
+    $unique[http_build_query($query)] = $query;
+}
+$plan = array_values($unique);
+$queries = [];
+$queryMarket = [];
+foreach ($markets as $market) {
+    foreach ($plan as $query) {
+        $queries[] = $market === '' ? $query : $query + ['market' => $market];
+        $queryMarket[] = $market === '' ? 'auto' : $market;
+    }
+}
 $results = fetchMany($token, $queries);
 if (count(array_filter($results, fn($r) => $r !== null)) === 0) {
     fail(502, 'upstream');
 }
-$rows = [];
-$seen = [];
-foreach ($results as $set) {
-    foreach ($set ?? [] as $row) {
-        if (!is_array($row)) {
+$sources = [];
+$best = [];
+foreach ($results as $i => $set) {
+    if ($set === null) {
+        continue;
+    }
+    $sources[$queryMarket[$i]] = ($sources[$queryMarket[$i]] ?? 0) + count($set);
+    foreach ($set as $row) {
+        if (!is_array($row) || !isset($row['price']) || !is_numeric($row['price'])) {
             continue;
         }
-        $key = ($row['departure_at'] ?? '') . '|' . ($row['return_at'] ?? '') . '|' . ($row['airline'] ?? '') . '|' . ($row['flight_number'] ?? '') . '|' . ($row['price'] ?? '');
-        if (isset($seen[$key])) {
-            continue;
+        // The same flight can come from several markets at different prices: keep the cheapest.
+        $key = ($row['departure_at'] ?? '') . '|' . ($row['return_at'] ?? '') . '|' . ($row['airline'] ?? '') . '|' . ($row['flight_number'] ?? '');
+        if (!isset($best[$key]) || (float) $row['price'] < (float) $best[$key]['price']) {
+            $best[$key] = $row;
         }
-        $seen[$key] = true;
-        $rows[] = $row;
     }
 }
+$rows = array_values($best);
 usort($rows, fn($x, $y) => ($x['price'] ?? 0) <=> ($y['price'] ?? 0));
-$rows = array_slice($rows, 0, 250);
+// Keep every airline represented: at most 40 of the cheapest fares per airline.
+$perAirline = [];
+$varied = [];
+foreach ($rows as $row) {
+    $airline = (string) ($row['airline'] ?? '');
+    $perAirline[$airline] = ($perAirline[$airline] ?? 0) + 1;
+    if ($perAirline[$airline] <= 40) {
+        $varied[] = $row;
+    }
+}
+$rows = array_slice($varied, 0, 250);
 
 $tickets = [];
 foreach ($rows as $row) {
@@ -142,7 +183,7 @@ foreach ($rows as $row) {
         'destinationAirport' => (string) ($row['destination_airport'] ?? $dest),
     ];
 }
-$out = json_encode(['success' => true, 'currency' => $currency, 'tickets' => $tickets]);
+$out = json_encode(['success' => true, 'currency' => $currency, 'tickets' => $tickets, 'sources' => (object) $sources]);
 if ($out === false) {
     fail(500, 'response_encoding');
 }

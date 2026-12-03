@@ -1049,7 +1049,7 @@ function applyProfile(profile, locationLabel) {
   loadFlightWidget();
 }
 
-// One IP lookup per browser session, shared with price-calendar.js and explore.js. Crawlers and PageSpeed skip it.
+// One IP lookup per browser session, shared with price-calendar.js and explore.js. Crawlers skip it.
 function gvtGeoLookup() {
   if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return Promise.reject(new Error('Location lookup skipped for crawlers'));
   if (window.gvtGeoPromise) return window.gvtGeoPromise;

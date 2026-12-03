@@ -3699,11 +3699,16 @@ html.gvt-splashing, html.gvt-splashing body { overflow: hidden; }
 body.has-tabbar{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 }
 
-.pc-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+/* The chips are added by JS after first paint: keep them on one line and reserve their row so nothing below them moves */
+.pc-chips{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.pc-chips::-webkit-scrollbar{display:none}
 .pc-chips-label{font-size:.78rem;font-weight:700;color:#3f4e66;margin-right:4px}
+.pc-chip,.pc-chips-label{flex:0 0 auto}
 .pc-chip{border:1px solid #bccfef;background:#fff;color:#1d3e73;border-radius:999px;padding:7px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
 .pc-chip:hover{background:#eff4fb;border-color:#2f62b3}
-@media(max-width:760px){.pc-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.pc-chip,.pc-chips-label{flex:0 0 auto}}
+.pc-chip:focus-visible{outline-offset:-2px}
+@media(min-width:761px){.pc-chip{padding:7px 12px}}
+@media(max-width:760px){.pc-chips{padding-bottom:4px;-webkit-overflow-scrolling:touch}.home-pc #pcForm.pc-bar:not(:has(.pc-chips))::after{content:"";display:block;height:51px}}
 
 main .instant-deals .quick-deals{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:.1rem;margin-inline:0;padding:.2rem .1rem .6rem;scrollbar-width:none}
 main .instant-deals .quick-deals::-webkit-scrollbar{display:none}
@@ -4025,6 +4030,6 @@ body:has(.results-card) .results-card .result-summary{display:none}
 
 @media (max-width:800px){.gvt-layout{grid-template-columns:minmax(0,1fr);gap:14px}.gvt-side{position:static}.gvt-sbar{position:static}}
 /* reserve space so the late-filled passengers button does not shift the form */
-.pc-trip{min-height:38px;align-items:center}.pc-paxbtn{min-height:38px;min-width:150px}
+.pc-trip{min-height:38px;align-items:center}.pc-paxbtn{min-height:38px;min-width:150px;white-space:nowrap}
 
-@media(min-width:761px){#pcForm.pc-bar{min-height:174px}}
+@media(min-width:761px){#pcForm.pc-bar{min-height:175px}}

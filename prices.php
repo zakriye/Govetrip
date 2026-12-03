@@ -53,7 +53,8 @@ $marketParam = strtolower($_GET['market'] ?? '');
 $markets = preg_match('/^[a-z]{2}$/', $marketParam) ? [$marketParam] : ['', 'us'];
 // Prices found through our own marker are very few for a small site, so ask for all prices (own=1 restores the old behaviour).
 $onlyOwn = ($_GET['own'] ?? '') === '1' ? 'true' : 'false';
-$cache = sys_get_temp_dir() . "/govetrip_v2_{$origin}_{$dest}_{$month}_{$currency}_" . ($onlyOwn === 'true' ? 'own' : 'all') . '_' . implode('', $markets) . '.json';
+$marketKey = implode('-', array_map(fn($m) => $m === '' ? 'auto' : $m, $markets));
+$cache = sys_get_temp_dir() . "/govetrip_v2_{$origin}_{$dest}_{$month}_{$currency}_" . ($onlyOwn === 'true' ? 'own' : 'all') . '_' . $marketKey . '.json';
 if (is_file($cache) && time() - filemtime($cache) < 1800) {
     $cached = file_get_contents($cache);
     $cachedData = is_string($cached) ? json_decode($cached, true) : null;

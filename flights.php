@@ -85,12 +85,7 @@ if ($token === '') {
     fail(503, 'configuration_missing');
 }
 
-// Aviasales has no market for Finland, Sweden, Norway, Denmark and the Baltics, so data for those origins falls back to the
-// Russian market. The US market (aviasales.com, English) holds the searches those travellers make, so it is queried as well.
-$marketParam = strtolower($_GET['market'] ?? '');
-$markets = preg_match('/^[a-z]{2}$/', $marketParam) ? [$marketParam] : ['', 'us'];
-
-$cache = sys_get_temp_dir() . '/govetrip_fl2_' . md5($origin . $dest . $departure . $return . $currency . implode(',', $markets)) . '.json';
+$cache = sys_get_temp_dir() . '/govetrip_fl3_' . md5($origin . $dest . $departure . $return . $currency) . '.json';
 if (is_file($cache) && time() - filemtime($cache) < 900) {
     $cached = file_get_contents($cache);
     if (is_string($cached) && $cached !== '') {
@@ -119,31 +114,20 @@ $unique = [];
 foreach ($plan as $query) {
     $unique[http_build_query($query)] = $query;
 }
-$plan = array_values($unique);
-$queries = [];
-$queryMarket = [];
-foreach ($markets as $market) {
-    foreach ($plan as $query) {
-        $queries[] = $market === '' ? $query : $query + ['market' => $market];
-        $queryMarket[] = $market === '' ? 'auto' : $market;
-    }
-}
-$results = fetchMany($token, $queries);
+$results = fetchMany($token, array_values($unique));
 if (count(array_filter($results, fn($r) => $r !== null)) === 0) {
     fail(502, 'upstream');
 }
-$sources = [];
 $best = [];
-foreach ($results as $i => $set) {
+foreach ($results as $set) {
     if ($set === null) {
         continue;
     }
-    $sources[$queryMarket[$i]] = ($sources[$queryMarket[$i]] ?? 0) + count($set);
     foreach ($set as $row) {
         if (!is_array($row) || !isset($row['price']) || !is_numeric($row['price'])) {
             continue;
         }
-        // The same flight can come from several markets at different prices: keep the cheapest.
+        // The same flight turns up in several queries, sometimes at different prices: keep the cheapest.
         $key = ($row['departure_at'] ?? '') . '|' . ($row['return_at'] ?? '') . '|' . ($row['airline'] ?? '') . '|' . ($row['flight_number'] ?? '');
         if (!isset($best[$key]) || (float) $row['price'] < (float) $best[$key]['price']) {
             $best[$key] = $row;
@@ -183,7 +167,7 @@ foreach ($rows as $row) {
         'destinationAirport' => (string) ($row['destination_airport'] ?? $dest),
     ];
 }
-$out = json_encode(['success' => true, 'currency' => $currency, 'tickets' => $tickets, 'sources' => (object) $sources]);
+$out = json_encode(['success' => true, 'currency' => $currency, 'tickets' => $tickets]);
 if ($out === false) {
     fail(500, 'response_encoding');
 }

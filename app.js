@@ -1049,11 +1049,31 @@ function applyProfile(profile, locationLabel) {
   loadFlightWidget();
 }
 
+// One IP lookup per browser session, shared with price-calendar.js and explore.js. Crawlers and PageSpeed skip it.
+function gvtGeoLookup() {
+  if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return Promise.reject(new Error('Location lookup skipped for crawlers'));
+  if (window.gvtGeoPromise) return window.gvtGeoPromise;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('gvt.geo') || 'null');
+    if (saved && saved.country_code) return (window.gvtGeoPromise = Promise.resolve(saved));
+  } catch (error) { /* session storage unavailable */ }
+  window.gvtGeoPromise = fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(6000) })
+    .then((response) => {
+      if (!response.ok) throw new Error('Location lookup failed');
+      return response.json();
+    })
+    .then((data) => {
+      const geo = { country_code: data.country_code || '', country_name: data.country_name || '', currency: data.currency || '', city: data.city || '' };
+      try { if (geo.country_code) sessionStorage.setItem('gvt.geo', JSON.stringify(geo)); } catch (error) { /* ignore */ }
+      return geo;
+    });
+  return window.gvtGeoPromise;
+}
+window.gvtGeoLookup = gvtGeoLookup;
+
 async function detectNetworkLocation() {
   try {
-    const response = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
-    if (!response.ok) throw new Error('Location lookup failed');
-    const data = await response.json();
+    const data = await gvtGeoLookup();
     const profile = regionProfiles[data.country_code] || {};
     applyProfile({ ...profile, region: data.country_name || profile.region, currency: data.currency || profile.currency, language: currentProfile.language, airport: profile.airport || '', city: data.city || profile.city || '' });
   } catch (error) {

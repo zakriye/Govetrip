@@ -179,12 +179,16 @@
     }, 200);
   });
   from.addEventListener('blur', function () { setTimeout(function () { sug.hidden = true; }, 150); });
-  fetch('https://ipapi.co/json/').then(function (r) { return r.json(); }).then(function (g) {
-    if (origin || !g.city) return;
-    return fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(g.city) + '&locale=en&types[]=city').then(function (r) { return r.json(); }).then(function (it) {
-      if (origin || !it.length) return; origin = it[0].code; setOriginPos(it[0].coordinates); from.value = it[0].name + ' (' + origin + ')'; load();
-    });
-  }).catch(function () {}).then(function () { if (!origin) { origin = 'HEL'; from.value = 'Helsinki (HEL)'; load(); } });
+  // app.js (loaded after this file) provides the shared lookup, so wait until all scripts have run.
+  function geoOrigin() {
+    (window.gvtGeoLookup ? window.gvtGeoLookup() : Promise.reject(new Error('Location lookup unavailable'))).then(function (g) {
+      if (origin || !g.city) return;
+      return fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(g.city) + '&locale=en&types[]=city').then(function (r) { return r.json(); }).then(function (it) {
+        if (origin || !it.length) return; origin = it[0].code; setOriginPos(it[0].coordinates); from.value = it[0].name + ' (' + origin + ')'; load();
+      });
+    }).catch(function () {}).then(function () { if (!origin) { origin = 'HEL'; from.value = 'Helsinki (HEL)'; load(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', geoOrigin); else geoOrigin();
   initMap();
   render();
 })();

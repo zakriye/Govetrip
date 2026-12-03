@@ -191,8 +191,9 @@
   }
   setDefaultFrom();
   var geoDone = false;
+  function geoLookup() { return window.gvtGeoLookup ? window.gvtGeoLookup() : Promise.reject(new Error('Location lookup unavailable')); }
   function geoFrom() {
-    fetch('https://ipapi.co/json/').then(function (r) { return r.json(); }).then(function (g) {
+    geoLookup().then(function (g) {
       if (state.fromTouched || !g.city) return;
       return fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(g.city) + '&locale=en&types[]=city').then(function (r) { return r.json(); }).then(function (items) {
         if (state.fromTouched || !items.length) return;

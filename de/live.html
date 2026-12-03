@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de" data-localized>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live flight prices | GoVeTrip</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="https://www.govetrip.com/de/live.html" />
+    <link rel="icon" href="/favicon.ico?v=lang108-20261203" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=lang108-20261203" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=lang108-20261203" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=lang108-20261203" />
+<link rel="stylesheet" href="/styles.css?v=lang108-20261203" />
+    <style>
+      .gvt-lv-shell { padding: 2.2rem 0 4rem; }
+      .gvt-lv-shell h1 { margin: 0.7rem 0 0.5rem; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.15; }
+      .gvt-lv-lead { max-width: 46rem; margin: 0 0 1.5rem; color: var(--muted); }
+      .gvt-lv-card { max-width: 46rem; margin: 0 0 1.5rem; padding: 1.4rem 1.6rem; border: 1px solid rgba(18, 40, 83, 0.1); border-radius: 1rem; background: #fff; box-shadow: var(--shadow); }
+      .gvt-lv-card h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+      .gvt-lv-card p { margin: 0 0 1rem; }
+      .gvt-lv-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      .gvt-lv-small { margin: 1rem 0 0; font-size: 0.85rem; color: var(--muted); }
+      .gvt-lv-small a { color: inherit; text-decoration: underline; }
+      .gvt-lv-status { margin: 0 0 1rem; color: var(--muted); }
+      #tpwl-search, #tpwl-tickets { display: block; }
+    </style>
+  
+    <meta property="og:locale" content="de_DE" />
+  </head>
+  <body>
+    <header class="site-header"><div class="container nav-shell">
+      <a class="brand" href="index.html"><img src="/assets/gvt-logo-2.png" alt="GoVeTrip" width="165" height="44" /></a>
+      <nav class="main-nav" aria-label="Hauptnavigation"><a href="flights.html">Flüge</a><a href="hotels.html">Hotels</a><a href="cars.html">Mietwagen</a><a href="packages.html">Pauschalreisen</a><a href="stays.html">Ferienunterkünfte</a><a href="deals.html">Angebote</a><a href="about.html">Über uns</a><a href="contact.html">Kontakt</a></nav>
+      <a class="btn btn-ghost" href="index.html">Neue Suche</a>
+    </div></header>
+    <main class="gvt-lv-shell"><div class="container">
+      <span class="eyebrow">Live</span>
+      <h1 id="lvTitle"></h1>
+      <p class="gvt-lv-lead" id="lvLead"></p>
+      <section class="gvt-lv-card" id="lvGate" hidden>
+        <h2 id="lvGateTitle"></h2>
+        <p id="lvGateText"></p>
+        <div class="gvt-lv-actions">
+          <button type="button" class="btn btn-primary" id="lvAllow"></button>
+          <a class="btn btn-ghost" id="lvOther" href="https://aviasales.tpm.lv/kG8FZBWw" target="_blank" rel="sponsored noopener"></a>
+        </div>
+        <p class="gvt-lv-small"><a id="lvPrivacy" href="privacy.html"></a></p>
+      </section>
+      <section class="gvt-lv-card" id="lvFallback" hidden>
+        <h2 id="lvFbTitle"></h2>
+        <p id="lvFbText"></p>
+        <div class="gvt-lv-actions">
+          <a class="btn btn-primary" id="lvFbBtn" href="https://aviasales.tpm.lv/kG8FZBWw" target="_blank" rel="sponsored noopener"></a>
+        </div>
+      </section>
+      <p class="gvt-lv-status" id="lvStatus" role="status" aria-live="polite" hidden></p>
+      <div id="tpwl-search"></div>
+      <div id="tpwl-tickets"></div>
+      <p class="gvt-lv-small" id="lvMore" hidden><a id="lvMoreLink" href="https://aviasales.tpm.lv/kG8FZBWw" target="_blank" rel="sponsored noopener"></a></p>
+      <p class="gvt-lv-small"><span id="lvNote"></span> <a id="lvDisc" href="affiliate-disclosure.html"></a></p>
+      <noscript><p><a href="https://aviasales.tpm.lv/kG8FZBWw" rel="sponsored noopener">Aviasales</a></p></noscript>
+    </div></main>
+    <script>
+      (function () {
+        'use strict';
+        // Travelpayouts White Label (Widget type) id; the page sends visitors straight to Aviasales until a real id is set.
+        var WL_ID = '__WL_ID__';
+        var lang = (document.documentElement.lang || 'en').slice(0, 2);
+        var TX = {
+          en: { title: "Live flight prices", lead: "Live fares from airlines and travel agencies for your exact dates. Prices change quickly \u2013 the final price and the booking are on the partner's website.", gateTitle: "Show live prices", gateText: "Live prices come from our partner Travelpayouts (Aviasales). To show them, a script from the partner is loaded and your search details (route, dates, travelers) are sent to them.", allow: "Allow and show live prices", other: "Open on Aviasales instead", privacy: "Privacy policy", loading: "Loading live prices\u2026", fbTitle: "Live prices could not be loaded", fbText: "You can see the same search on our partner's website.", fbBtn: "Open on Aviasales", more: "Prefer Aviasales? Open this search there \u2192", note: "GoVeTrip may earn a commission if you book through a partner link, at no extra cost to you.", disc: "Affiliate disclosure" },
+          fi: { title: "Live-lentohinnat", lead: "Live-hinnat lentoyhti\u00f6ilt\u00e4 ja matkatoimistoilta juuri valitsemillesi p\u00e4iville. Hinnat muuttuvat nopeasti \u2013 lopullinen hinta ja varaus tehd\u00e4\u00e4n kumppanin sivustolla.", gateTitle: "N\u00e4yt\u00e4 live-hinnat", gateText: "Live-hinnat tulevat kumppanimme Travelpayoutsin (Aviasales) palvelusta. Niiden n\u00e4ytt\u00e4miseksi ladataan kumppanin skripti ja hakusi tiedot (reitti, p\u00e4iv\u00e4t, matkustajat) l\u00e4hetet\u00e4\u00e4n heille.", allow: "Salli ja n\u00e4yt\u00e4 live-hinnat", other: "Avaa sen sijaan Aviasalesissa", privacy: "Tietosuojaseloste", loading: "Ladataan live-hintoja\u2026", fbTitle: "Live-hintoja ei voitu ladata", fbText: "N\u00e4et saman haun kumppanimme sivustolla.", fbBtn: "Avaa Aviasalesissa", more: "Haluatko mieluummin Aviasalesiin? Avaa t\u00e4m\u00e4 haku siell\u00e4 \u2192", note: "GoVeTrip voi saada palkkion, kun varaat kumppanilinkin kautta \u2013 sinulle ei koidu lis\u00e4kustannuksia.", disc: "Kumppanuusilmoitus" },
+          sv: { title: "Live-flygpriser", lead: "Live-priser fr\u00e5n flygbolag och researrang\u00f6rer f\u00f6r exakt dina datum. Priserna \u00e4ndras snabbt \u2013 slutligt pris och bokning sker p\u00e5 partnerns webbplats.", gateTitle: "Visa live-priser", gateText: "Live-priserna kommer fr\u00e5n v\u00e5r partner Travelpayouts (Aviasales). F\u00f6r att visa dem laddas ett skript fr\u00e5n partnern och dina s\u00f6kuppgifter (rutt, datum, resen\u00e4rer) skickas till dem.", allow: "Till\u00e5t och visa live-priser", other: "\u00d6ppna p\u00e5 Aviasales ist\u00e4llet", privacy: "Integritetspolicy", loading: "Laddar live-priser\u2026", fbTitle: "Live-priserna kunde inte laddas", fbText: "Du kan se samma s\u00f6kning p\u00e5 v\u00e5r partners webbplats.", fbBtn: "\u00d6ppna p\u00e5 Aviasales", more: "F\u00f6redrar du Aviasales? \u00d6ppna s\u00f6kningen d\u00e4r \u2192", note: "GoVeTrip kan f\u00e5 provision om du bokar via en partnerl\u00e4nk, utan extra kostnad f\u00f6r dig.", disc: "Annonsinformation om affiliatel\u00e4nkar" },
+          no: { title: "Live-flypriser", lead: "Live-priser fra flyselskaper og reisebyr\u00e5er for akkurat dine datoer. Prisene endres raskt \u2013 endelig pris og bestilling skjer p\u00e5 partnerens nettsted.", gateTitle: "Vis live-priser", gateText: "Live-prisene kommer fra v\u00e5r partner Travelpayouts (Aviasales). For \u00e5 vise dem lastes et skript fra partneren, og s\u00f8kedataene dine (rute, datoer, reisende) sendes til dem.", allow: "Tillat og vis live-priser", other: "\u00c5pne p\u00e5 Aviasales i stedet", privacy: "Personvernerkl\u00e6ring", loading: "Laster live-priser\u2026", fbTitle: "Live-prisene kunne ikke lastes", fbText: "Du kan se det samme s\u00f8ket p\u00e5 partnerens nettsted.", fbBtn: "\u00c5pne p\u00e5 Aviasales", more: "Foretrekker du Aviasales? \u00c5pne s\u00f8ket der \u2192", note: "GoVeTrip kan f\u00e5 provisjon hvis du bestiller via en partnerlenke, uten ekstra kostnad for deg.", disc: "Opplysning om affiliate-lenker" },
+          da: { title: "Live-flypriser", lead: "Live-priser fra flyselskaber og rejsebureauer for pr\u00e6cis dine datoer. Priserne \u00e6ndrer sig hurtigt \u2013 endelig pris og booking sker p\u00e5 partnerens websted.", gateTitle: "Vis live-priser", gateText: "Live-priserne kommer fra vores partner Travelpayouts (Aviasales). For at vise dem indl\u00e6ses et script fra partneren, og dine s\u00f8geoplysninger (rute, datoer, rejsende) sendes til dem.", allow: "Tillad og vis live-priser", other: "\u00c5bn p\u00e5 Aviasales i stedet", privacy: "Privatlivspolitik", loading: "Indl\u00e6ser live-priser\u2026", fbTitle: "Live-priserne kunne ikke indl\u00e6ses", fbText: "Du kan se den samme s\u00f8gning p\u00e5 partnerens websted.", fbBtn: "\u00c5bn p\u00e5 Aviasales", more: "Foretr\u00e6kker du Aviasales? \u00c5bn s\u00f8gningen der \u2192", note: "GoVeTrip kan modtage provision, hvis du booker via et partnerlink, uden ekstra omkostninger for dig.", disc: "Affiliateoplysning" },
+          de: { title: "Live-Flugpreise", lead: "Live-Preise von Fluggesellschaften und Reiseb\u00fcros f\u00fcr genau deine Reisedaten. Preise \u00e4ndern sich schnell \u2013 der endg\u00fcltige Preis und die Buchung erfolgen auf der Website des Partners.", gateTitle: "Live-Preise anzeigen", gateText: "Die Live-Preise stammen von unserem Partner Travelpayouts (Aviasales). Zur Anzeige wird ein Skript des Partners geladen und deine Suchdaten (Route, Daten, Reisende) werden an ihn \u00fcbermittelt.", allow: "Erlauben und Live-Preise anzeigen", other: "Stattdessen bei Aviasales \u00f6ffnen", privacy: "Datenschutzerkl\u00e4rung", loading: "Live-Preise werden geladen \u2026", fbTitle: "Live-Preise konnten nicht geladen werden", fbText: "Du kannst dieselbe Suche auf der Website unseres Partners ansehen.", fbBtn: "Bei Aviasales \u00f6ffnen", more: "Lieber direkt bei Aviasales? Diese Suche dort \u00f6ffnen \u2192", note: "GoVeTrip erh\u00e4lt m\u00f6glicherweise eine Provision, wenn du \u00fcber einen Partnerlink buchst \u2013 f\u00fcr dich entstehen keine Mehrkosten.", disc: "Affiliate-Hinweis" },
+          fr: { title: "Prix des vols en direct", lead: "Tarifs en direct des compagnies a\u00e9riennes et agences de voyage pour vos dates exactes. Les prix changent vite \u2013 le prix final et la r\u00e9servation se font sur le site du partenaire.", gateTitle: "Afficher les prix en direct", gateText: "Les prix en direct proviennent de notre partenaire Travelpayouts (Aviasales). Pour les afficher, un script du partenaire est charg\u00e9 et les d\u00e9tails de votre recherche (itin\u00e9raire, dates, voyageurs) lui sont transmis.", allow: "Autoriser et afficher les prix en direct", other: "Ouvrir plut\u00f4t sur Aviasales", privacy: "Politique de confidentialit\u00e9", loading: "Chargement des prix en direct\u2026", fbTitle: "Impossible de charger les prix en direct", fbText: "Vous pouvez voir la m\u00eame recherche sur le site de notre partenaire.", fbBtn: "Ouvrir sur Aviasales", more: "Vous pr\u00e9f\u00e9rez Aviasales ? Ouvrir cette recherche l\u00e0-bas \u2192", note: "GoVeTrip peut percevoir une commission si vous r\u00e9servez via un lien partenaire, sans frais suppl\u00e9mentaires pour vous.", disc: "Divulgation d'affiliation" },
+          es: { title: "Precios de vuelos en directo", lead: "Tarifas en directo de aerol\u00edneas y agencias de viajes para tus fechas exactas. Los precios cambian r\u00e1pido: el precio final y la reserva se hacen en el sitio del socio.", gateTitle: "Mostrar precios en directo", gateText: "Los precios en directo proceden de nuestro socio Travelpayouts (Aviasales). Para mostrarlos se carga un script del socio y se le env\u00edan los datos de tu b\u00fasqueda (ruta, fechas, viajeros).", allow: "Permitir y mostrar precios en directo", other: "Abrir en Aviasales", privacy: "Pol\u00edtica de privacidad", loading: "Cargando precios en directo\u2026", fbTitle: "No se pudieron cargar los precios en directo", fbText: "Puedes ver la misma b\u00fasqueda en el sitio de nuestro socio.", fbBtn: "Abrir en Aviasales", more: "\u00bfPrefieres Aviasales? Abre esta b\u00fasqueda all\u00ed \u2192", note: "GoVeTrip puede recibir una comisi\u00f3n si reservas a trav\u00e9s de un enlace de socio, sin coste adicional para ti.", disc: "Divulgaci\u00f3n de afiliados" },
+          it: { title: "Prezzi dei voli in tempo reale", lead: "Tariffe in tempo reale di compagnie aeree e agenzie di viaggio per le tue date esatte. I prezzi cambiano in fretta: prezzo finale e prenotazione avvengono sul sito del partner.", gateTitle: "Mostra i prezzi in tempo reale", gateText: "I prezzi in tempo reale provengono dal nostro partner Travelpayouts (Aviasales). Per mostrarli viene caricato uno script del partner e i dati della tua ricerca (tratta, date, passeggeri) gli vengono inviati.", allow: "Consenti e mostra i prezzi", other: "Apri invece su Aviasales", privacy: "Informativa sulla privacy", loading: "Caricamento dei prezzi in tempo reale\u2026", fbTitle: "Impossibile caricare i prezzi in tempo reale", fbText: "Puoi vedere la stessa ricerca sul sito del nostro partner.", fbBtn: "Apri su Aviasales", more: "Preferisci Aviasales? Apri questa ricerca l\u00ec \u2192", note: "GoVeTrip pu\u00f2 ricevere una commissione se prenoti tramite un link partner, senza costi aggiuntivi per te.", disc: "Informativa sugli affiliati" },
+          nl: { title: "Live vliegprijzen", lead: "Live tarieven van luchtvaartmaatschappijen en reisbureaus voor precies jouw data. Prijzen veranderen snel \u2013 de definitieve prijs en de boeking vinden plaats op de website van de partner.", gateTitle: "Live prijzen tonen", gateText: "De live prijzen komen van onze partner Travelpayouts (Aviasales). Om ze te tonen wordt een script van de partner geladen en worden je zoekgegevens (route, data, reizigers) naar hen verstuurd.", allow: "Toestaan en live prijzen tonen", other: "Open liever op Aviasales", privacy: "Privacybeleid", loading: "Live prijzen laden\u2026", fbTitle: "Live prijzen konden niet worden geladen", fbText: "Je kunt dezelfde zoekopdracht bekijken op de website van onze partner.", fbBtn: "Openen op Aviasales", more: "Liever Aviasales? Open deze zoekopdracht daar \u2192", note: "GoVeTrip kan een commissie ontvangen als je boekt via een partnerlink, zonder extra kosten voor jou.", disc: "Affiliatieverklaring" },
+          pl: { title: "Ceny lot\u00f3w na \u017cywo", lead: "Ceny na \u017cywo od linii lotniczych i biur podr\u00f3\u017cy dla dok\u0142adnie Twoich dat. Ceny szybko si\u0119 zmieniaj\u0105 \u2013 ostateczna cena i rezerwacja odbywaj\u0105 si\u0119 na stronie partnera.", gateTitle: "Poka\u017c ceny na \u017cywo", gateText: "Ceny na \u017cywo pochodz\u0105 od naszego partnera Travelpayouts (Aviasales). Aby je wy\u015bwietli\u0107, \u0142adowany jest skrypt partnera, a dane Twojego wyszukiwania (trasa, daty, pasa\u017cerowie) s\u0105 mu przekazywane.", allow: "Zezw\u00f3l i poka\u017c ceny na \u017cywo", other: "Otw\u00f3rz zamiast tego w Aviasales", privacy: "Polityka prywatno\u015bci", loading: "\u0141adowanie cen na \u017cywo\u2026", fbTitle: "Nie uda\u0142o si\u0119 za\u0142adowa\u0107 cen na \u017cywo", fbText: "To samo wyszukiwanie zobaczysz na stronie naszego partnera.", fbBtn: "Otw\u00f3rz w Aviasales", more: "Wolisz Aviasales? Otw\u00f3rz to wyszukiwanie tam \u2192", note: "GoVeTrip mo\u017ce otrzyma\u0107 prowizj\u0119, je\u015bli zarezerwujesz przez link partnerski \u2013 bez dodatkowych koszt\u00f3w dla Ciebie.", disc: "Informacja o linkach afiliacyjnych" },
+          pt: { title: "Pre\u00e7os de voos em direto", lead: "Tarifas em direto de companhias a\u00e9reas e ag\u00eancias de viagens para as suas datas exatas. Os pre\u00e7os mudam depressa \u2013 o pre\u00e7o final e a reserva s\u00e3o feitos no site do parceiro.", gateTitle: "Mostrar pre\u00e7os em direto", gateText: "Os pre\u00e7os em direto v\u00eam do nosso parceiro Travelpayouts (Aviasales). Para os mostrar, \u00e9 carregado um script do parceiro e os dados da sua pesquisa (rota, datas, passageiros) s\u00e3o enviados para ele.", allow: "Permitir e mostrar pre\u00e7os em direto", other: "Abrir antes no Aviasales", privacy: "Pol\u00edtica de privacidade", loading: "A carregar pre\u00e7os em direto\u2026", fbTitle: "N\u00e3o foi poss\u00edvel carregar os pre\u00e7os em direto", fbText: "Pode ver a mesma pesquisa no site do nosso parceiro.", fbBtn: "Abrir no Aviasales", more: "Prefere o Aviasales? Abra esta pesquisa l\u00e1 \u2192", note: "A GoVeTrip pode receber uma comiss\u00e3o se reservar atrav\u00e9s de uma liga\u00e7\u00e3o de parceiro, sem custos adicionais para si.", disc: "Divulga\u00e7\u00e3o de afiliados" }
+        };
+        var T = TX[lang] || TX.en;
+        var LOCALE = { en: 'en', fi: 'fi', sv: 'sv', no: 'no', da: 'da', de: 'de', fr: 'fr', es: 'es', it: 'it', nl: 'nl', pl: 'pl', pt: 'pt' };
+        var CONSENT_KEY = 'govetrip.cookieConsent.v1';
+        function $(id) { return document.getElementById(id); }
+        function query() { return new URLSearchParams(window.location.search); }
+        function dm(iso) { var p = (iso || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + p[1] : ''; }
+        function savedCurrency() { try { var c = localStorage.getItem('govetrip.currency'); return /^[A-Z]{3}$/.test(c || '') ? c : ''; } catch (e) { return ''; } }
+        // Aviasales writes a search as ORIGIN + DDMM + DESTINATION + DDMM + passengers (adults, children, infants), e.g. HEL1301ROM20011.
+        function searchCode() {
+          var q = query(), fs = (q.get('flightSearch') || '').toUpperCase();
+          if (/^[A-Z]{3}\d{4}[A-Z]{3}(\d{4})?\d{1,3}$/.test(fs)) return fs;
+          var o = (q.get('origin_iata') || '').toUpperCase(), d = (q.get('destination_iata') || '').toUpperCase(), dep = dm(q.get('depart_date')), ret = dm(q.get('return_date'));
+          if (!/^[A-Z]{3}$/.test(o) || !/^[A-Z]{3}$/.test(d) || !dep) return '';
+          var pax = (Math.max(1, parseInt(q.get('adults'), 10) || 1) + '' + (parseInt(q.get('children'), 10) || 0) + (parseInt(q.get('infants'), 10) || 0)).replace(/0+$/, '');
+          return o + dep + d + ret + pax;
+        }
+        function aviasalesUrl() {
+          var code = searchCode(), cur = (query().get('currency') || savedCurrency() || 'EUR').toLowerCase();
+          return 'https://aviasales.tpm.lv/kG8FZBWw?u=' + encodeURIComponent('https://www.aviasales.com/' + (code ? 'search/' + code : '') + '?currency=' + cur);
+        }
+        if (!/^\d{1,9}$/.test(WL_ID)) { window.location.replace(aviasalesUrl()); return; }
+
+        document.title = T.title + ' | GoVeTrip';
+        $('lvTitle').textContent = T.title;
+        $('lvLead').textContent = T.lead;
+        $('lvNote').textContent = T.note;
+        $('lvDisc').textContent = T.disc;
+        $('lvMoreLink').textContent = T.more;
+        $('lvMoreLink').addEventListener('click', function () { this.href = aviasalesUrl(); });
+
+        function consented() {
+          try { var c = JSON.parse(localStorage.getItem(CONSENT_KEY)); return !!(c && c.version === 1 && c.affiliate === true); } catch (e) { return false; }
+        }
+        function readCookie(name) { var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+        // Same cookie scope as the widget itself (registrable domain), so its own cookie is overwritten rather than shadowed.
+        function setCookie(name, value) {
+          var parts = location.hostname.split('.'), domain = parts.length > 1 && !/^\d+$/.test(parts[parts.length - 1]) ? ';domain=.' + parts.slice(parts.length > 3 ? -3 : -2).join('.') : '';
+          try { document.cookie = name + '=' + value + ';expires=' + new Date(Date.now() + 365 * 864e5).toUTCString() + ';path=/' + domain + ';SameSite=Lax'; } catch (e) {}
+        }
+        function widgetShown() { var host = $('tpwl-search'), root = host && host.shadowRoot; return !!(root && root.querySelector('input, button')); }
+        function showFallback() {
+          $('lvStatus').hidden = true;
+          $('lvFbTitle').textContent = T.fbTitle; $('lvFbText').textContent = T.fbText; $('lvFbBtn').textContent = T.fbBtn; $('lvFbBtn').href = aviasalesUrl();
+          $('lvFallback').hidden = false;
+        }
+        var started = false;
+        function startWidget() {
+          if (started) return;
+          started = true;
+          $('lvGate').hidden = true;
+          $('lvStatus').textContent = T.loading; $('lvStatus').hidden = false;
+          setCookie('tpwl_locale', LOCALE[lang] || 'en');
+          if (!query().get('currency') && !readCookie('tpwl_currency') && savedCurrency()) setCookie('tpwl_currency', savedCurrency());
+          var script = document.createElement('script');
+          script.type = 'module'; script.async = true;
+          script.src = 'https://tp.media/wl_web/main.js?wl_id=' + WL_ID;
+          script.onerror = showFallback;
+          document.head.appendChild(script);
+          var tries = 0, timer = setInterval(function () {
+            tries++;
+            if (widgetShown()) { clearInterval(timer); $('lvStatus').hidden = true; $('lvMore').hidden = false; }
+            else if (tries > 30) { clearInterval(timer); showFallback(); }
+          }, 500);
+        }
+
+        if (consented()) { startWidget(); return; }
+        $('lvGateTitle').textContent = T.gateTitle; $('lvGateText').textContent = T.gateText;
+        $('lvAllow').textContent = T.allow; $('lvOther').textContent = T.other; $('lvOther').href = aviasalesUrl();
+        $('lvPrivacy').textContent = T.privacy;
+        $('lvGate').hidden = false;
+        $('lvAllow').addEventListener('click', function () {
+          try {
+            localStorage.setItem(CONSENT_KEY, JSON.stringify({ version: 1, necessary: true, affiliate: true, savedAt: new Date().toISOString() }));
+            window.location.reload();
+          } catch (e) { startWidget(); }
+        });
+        // The cookie banner can grant the same permission without reloading the page.
+        var watch = setInterval(function () { if (consented()) { clearInterval(watch); startWidget(); } }, 500);
+      })();
+    </script>
+    <script src="/app.js?v=lang108-20261203"></script>
+  </body>
+</html>

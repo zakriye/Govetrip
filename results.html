@@ -654,7 +654,18 @@
             (window.gvtTripQ = window.gvtTripQ || []).push(function (ui) {
               tripUI = ui;
               var extras = el('div', 'gvt-extras'), act = el('div', 'gvt-actions');
-              extras.appendChild(ui.live(aviasalesLink(curDep, curRet), curDep, curRet, all.some(isExact)));
+              // live.html shows live fares from all agencies through the Travelpayouts White Label widget; switch on once it has an id
+              var LIVE_ON = false, liveHref = aviasalesLink(curDep, curRet);
+              if (LIVE_ON) {
+                var lq = new URLSearchParams({ origin_iata: o, destination_iata: d, depart_date: curDep, adults: String(pax), currency: String(cur).toUpperCase() });
+                if (curRet) lq.set('return_date', curRet);
+                if (curCh) lq.set('children', String(curCh));
+                if (curIn) lq.set('infants', String(curIn));
+                liveHref = 'live.html?' + lq.toString();
+              }
+              var liveEl = ui.live(liveHref, curDep, curRet, all.some(isExact));
+              if (LIVE_ON) { var liveA = liveEl.querySelector('a'); if (liveA) { liveA.removeAttribute('target'); liveA.removeAttribute('rel'); } }
+              extras.appendChild(liveEl);
               ui.actions(act, { origin: o, dest: d, month: curDep.slice(0, 7), currency: cur, title: document.title });
               extras.appendChild(act);
               box.insertBefore(extras, box.querySelector('.gvt-bars') || layout);

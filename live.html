@@ -23,6 +23,15 @@
       .gvt-lv-small a { color: inherit; text-decoration: underline; }
       .gvt-lv-status { margin: 0 0 1rem; color: var(--muted); }
       #tpwl-search, #tpwl-tickets { display: block; }
+      /* The partner widget puts a CSS reset (@layer isolation) into the page head. It overrides the hidden attribute on sections and flattens
+         headings, strong and the body line height, so those are restored here (unlayered, zero specificity: site styles still win). */
+      .gvt-lv-shell [hidden] { display: none !important; }
+      :where(body) { line-height: normal; }
+      :where(h1, h2, h3, h4, h5, h6, strong, b, th) { font-weight: bold; }
+      :where(em, i, cite, dfn, var, address) { font-style: italic; }
+      :where(small) { font-size: smaller; }
+      /* Phones: the bottom tab bar already leads back to the search, and the site-wide full-width button rule pushes this one off the screen. */
+      @media (max-width: 760px) { .site-header .nav-shell > .btn { display: none; } }
       .gvt-lv-route { margin: 0 0 0.6rem; font-weight: 700; color: var(--ink); }
       .gvt-lv-small a + a { margin-left: 0.9rem; }
       /* once live fares are on screen the page is just the widget, like a search engine's results page */
@@ -153,6 +162,8 @@
           try { document.cookie = name + '=' + value + ';expires=' + new Date(Date.now() + 365 * 864e5).toUTCString() + ';path=/' + domain + ';SameSite=Lax'; } catch (e) {}
         }
         function widgetShown() { var host = $('tpwl-search'), root = host && host.shadowRoot; return !!(root && root.querySelector('input, button')); }
+        // The widget reports a refused or lost search connection in its own modal layer; the class name prefix is stable between builds.
+        function noConnection() { var host = $('tpwl-modals'), root = host && host.shadowRoot; return !!(root && root.querySelector('[class*="NoConnectionModal"]')); }
         function setCached(id) {
           var a = $(id), url = cachedUrl();
           a.textContent = T.cached;
@@ -177,10 +188,11 @@
           script.src = 'https://tpwdgt.com/wl_web/main.js?wl_id=' + WL_ID;
           script.onerror = showFallback;
           document.head.appendChild(script);
-          var tries = 0, timer = setInterval(function () {
+          var tries = 0, shown = false, timer = setInterval(function () {
             tries++;
-            if (widgetShown()) { clearInterval(timer); $('lvStatus').hidden = true; $('lvMore').hidden = false; document.querySelector('.gvt-lv-shell').classList.add('is-live'); }
-            else if (tries > 30) { clearInterval(timer); showFallback(); }
+            if (!shown && widgetShown()) { shown = true; $('lvStatus').hidden = true; $('lvMore').hidden = false; document.querySelector('.gvt-lv-shell').classList.add('is-live'); }
+            if (noConnection() || (!shown && tries > 30)) { clearInterval(timer); showFallback(); }
+            else if (tries > 240) clearInterval(timer);
           }, 500);
         }
 

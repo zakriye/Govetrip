@@ -69,8 +69,8 @@
     <script>
       (function () {
         'use strict';
-        // Travelpayouts White Label (Widget type) id; the page sends visitors straight to Aviasales until a real id is set.
-        var WL_ID = '__WL_ID__';
+        // Travelpayouts White Label (Widget type) of the GoVeTrip project (partner marker 293373). Without a numeric id the page sends visitors straight to Aviasales.
+        var WL_ID = '25429';
         var lang = (document.documentElement.lang || 'en').slice(0, 2);
         var TX = {
           en: { title: "Live flight prices", lead: "Live fares from airlines and travel agencies for your exact dates. Prices change quickly \u2013 the final price and the booking are on the partner's website.", gateTitle: "Show live prices", gateText: "Live prices come from our partner Travelpayouts (Aviasales). To show them, a script from the partner is loaded and your search details (route, dates, travelers) are sent to them.", allow: "Allow and show live prices", other: "Open on Aviasales instead", privacy: "Privacy policy", loading: "Loading live prices\u2026", fbTitle: "Live prices could not be loaded", fbText: "You can see the same search on our partner's website.", fbBtn: "Open on Aviasales", more: "Prefer Aviasales? Open this search there \u2192", note: "GoVeTrip may earn a commission if you book through a partner link, at no extra cost to you.", disc: "Affiliate disclosure" },
@@ -174,7 +174,7 @@
           if (!query().get('currency') && !readCookie('tpwl_currency') && savedCurrency()) setCookie('tpwl_currency', savedCurrency());
           var script = document.createElement('script');
           script.type = 'module'; script.async = true;
-          script.src = 'https://tp.media/wl_web/main.js?wl_id=' + WL_ID;
+          script.src = 'https://tpwdgt.com/wl_web/main.js?wl_id=' + WL_ID;
           script.onerror = showFallback;
           document.head.appendChild(script);
           var tries = 0, timer = setInterval(function () {

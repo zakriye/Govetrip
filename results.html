@@ -33,8 +33,8 @@
       (function () {
         var params = new URLSearchParams(window.location.search);
         // Live first: flight searches open live.html (live fares from every agency through the Travelpayouts White Label widget).
-        // The saved-price page below stays available with &cached=1. Switch on together with the White Label id in live.html.
-        var LIVE_ON = false;
+        // The saved-price page below stays available with &cached=1. Set to false to go back to saved prices only.
+        var LIVE_ON = true;
         var service = params.get('service') || 'flights';
         var config = {
           flights: { label: 'Flights', title: 'Compare flight options before you book.', partner: 'Aviasales', url: 'https://aviasales.tpm.lv/kG8FZBWw' },

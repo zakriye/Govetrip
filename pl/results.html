@@ -34,6 +34,9 @@
     <script>
       (function () {
         var params = new URLSearchParams(window.location.search);
+        // Live first: flight searches open live.html (live fares from every agency through the Travelpayouts White Label widget).
+        // The saved-price page below stays available with &cached=1. Switch on together with the White Label id in live.html.
+        var LIVE_ON = false;
         var service = params.get('service') || 'flights';
         var config = {
           flights: { label: 'Flights', title: 'Compare flight options before you book.', partner: 'Aviasales', url: 'https://aviasales.tpm.lv/kG8FZBWw' },
@@ -141,7 +144,16 @@
               localStorage.setItem('gvtTrip', JSON.stringify({ from: origin, to: dest, name: nm ? nm.to : '', depart: dp, ret: rt, adults: parseInt(params.get('travelers'), 10) || 1, children: parseInt(params.get('children'), 10) || 0, infants: parseInt(params.get('infants'), 10) || 0, currency: currency, ts: Date.now() }));
             }
           } catch (e) {}
-          showFlights(origin, dest, params.get('departure'), back ? params.get('return') : '', parseInt(params.get('travelers'), 10) || 1, currency, goPartner);
+          if (LIVE_ON && !params.get('cached')) {
+            var lp = new URLSearchParams({ origin_iata: origin, destination_iata: dest, depart_date: (params.get('departure') || '').slice(0, 10), adults: String(parseInt(params.get('travelers'), 10) || 1), currency: currency.toUpperCase() });
+            if (back) lp.set('return_date', (params.get('return') || '').slice(0, 10));
+            if (parseInt(params.get('children'), 10)) lp.set('children', String(parseInt(params.get('children'), 10)));
+            if (parseInt(params.get('infants'), 10)) lp.set('infants', String(parseInt(params.get('infants'), 10)));
+            document.documentElement.style.visibility = 'hidden';
+            window.location.replace('live.html?' + lp.toString());
+          } else {
+            showFlights(origin, dest, params.get('departure'), back ? params.get('return') : '', parseInt(params.get('travelers'), 10) || 1, currency, goPartner);
+          }
         } else if (ready && !params.get('stay')) {
           if (hotelPlaceReady) hotelPlaceReady.then(goPartner); else goPartner();
         }
@@ -656,8 +668,8 @@
             (window.gvtTripQ = window.gvtTripQ || []).push(function (ui) {
               tripUI = ui;
               var extras = el('div', 'gvt-extras'), act = el('div', 'gvt-actions');
-              // live.html shows live fares from all agencies through the Travelpayouts White Label widget; switch on once it has an id
-              var LIVE_ON = false, liveHref = aviasalesLink(curDep, curRet);
+              // when the saved-price page is shown (cached=1 or live search off) the button still opens the live page
+              var liveHref = aviasalesLink(curDep, curRet);
               if (LIVE_ON) {
                 var lq = new URLSearchParams({ origin_iata: o, destination_iata: d, depart_date: curDep, adults: String(pax), currency: String(cur).toUpperCase() });
                 if (curRet) lq.set('return_date', curRet);

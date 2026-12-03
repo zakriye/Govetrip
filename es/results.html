@@ -402,27 +402,47 @@
             g1.appendChild(tripBtn); g1.appendChild(tripMenu);
             var g2 = el('div', 'gvt-sbar-g gvt-sbar-places');
             function placeField(initial, onPick) {
-              var wrap = el('div', 'gvt-sbar-place'), inp = el('input', 'gvt-sbar-in'), ul = el('ul', 'gvt-sg'), tm = 0, label = initial;
+              var wrap = el('div', 'gvt-sbar-place'), inp = el('input', 'gvt-sbar-in'), ul = el('ul', 'gvt-sg'), tm = 0, label = initial, found = { term: '', items: [] }, tok = 0, pending = null, pendingTerm = '';
               ul.hidden = true; inp.type = 'text'; inp.value = initial; inp.autocomplete = 'off';
+              function lookup(v) {
+                if (found.term === v) return Promise.resolve(found.items);
+                return fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(v) + '&locale=en&types[]=city&types[]=airport').then(function (r) { return r.json(); }).then(function (items) {
+                  found = { term: v, items: Array.isArray(items) ? items.slice(0, 6) : [] };
+                  return found.items;
+                });
+              }
+              function pick(it) { label = it.name + ' (' + it.code + ')'; inp.value = label; ul.hidden = true; onPick(it); }
+              // Text that was typed but never picked from the list becomes the best match, or falls back to the previous place.
+              function settle() {
+                var v = inp.value.trim();
+                if (v === label || v.length < 2) { inp.value = label; return Promise.resolve(); }
+                if (pending && pendingTerm === v) return pending;
+                var my = ++tok; pendingTerm = v;
+                pending = lookup(v).then(function (items) { if (my === tok) { if (items.length) pick(items[0]); else inp.value = label; } }).catch(function () { if (my === tok) inp.value = label; });
+                return pending;
+              }
               inp.addEventListener('focus', function () { inp.select(); });
               inp.addEventListener('input', function () {
-                clearTimeout(tm); var v = inp.value.trim();
+                clearTimeout(tm); tok++; pending = null; pendingTerm = ''; var v = inp.value.trim();
                 if (v.length < 2) { ul.hidden = true; return; }
                 tm = setTimeout(function () {
-                  fetch('https://autocomplete.travelpayouts.com/places2?term=' + encodeURIComponent(v) + '&locale=en&types[]=city&types[]=airport').then(function (r) { return r.json(); }).then(function (items) {
+                  lookup(v).then(function (items) {
+                    if (inp.value.trim() !== v) return;
                     ul.textContent = '';
-                    items.slice(0, 6).forEach(function (it) {
+                    items.forEach(function (it) {
                       var li = el('li', ''); li.appendChild(el('strong', '', it.name + (it.country_name ? ', ' + it.country_name : ''))); li.appendChild(el('small', '', it.code));
-                      li.addEventListener('mousedown', function (e) { e.preventDefault(); label = it.name + ' (' + it.code + ')'; inp.value = label; ul.hidden = true; onPick(it); });
+                      li.addEventListener('mousedown', function (e) { e.preventDefault(); tok++; pick(it); });
                       ul.appendChild(li);
                     });
                     ul.hidden = !ul.children.length;
                   }).catch(function () { ul.hidden = true; });
                 }, 200);
               });
-              inp.addEventListener('blur', function () { setTimeout(function () { ul.hidden = true; inp.value = label; }, 150); });
+              inp.addEventListener('blur', function () { setTimeout(function () { ul.hidden = true; }, 150); settle(); });
               wrap.appendChild(inp); wrap.appendChild(ul);
               wrap.set = function (v) { label = v; inp.value = v; };
+              wrap.settle = settle;
+              wrap.focus = function () { inp.focus(); };
               return wrap;
             }
             var pfFrom = placeField(nmFrom + ' (' + o + ')', function (it) { selFrom = it.code; nmFrom = it.name; updateGo(); });
@@ -556,7 +576,20 @@
             document.addEventListener('click', function (ev) { if (openFor && ev.target.isConnected && !sbar.contains(ev.target)) closeCal(true); });
             syncBar = function () { bDep.textContent = fmtShort(selDep); bRet.textContent = selRet ? fmtShort(selRet) : ''; if (openFor) drawCal(); };
             syncBar();
-            sbar.addEventListener('submit', function (ev) { ev.preventDefault(); closeCal(true); });
+            // The search button always runs a search: typed places are resolved first, an unchanged search reloads the results.
+            function busy(on) { sbtn.disabled = on; sbtn.style.opacity = on ? '.75' : ''; sbtn.style.cursor = on ? 'progress' : ''; sbtn.textContent = on ? SB[4] + '\u2026' : SB[4]; }
+            function go() {
+              closeCal(false); updateGo();
+              if (selFrom === selTo || !goBtn.href) { busy(false); if (selFrom === selTo) pfTo.focus(); return; }
+              if (goBtn.href === window.location.href) window.location.reload(); else window.location.href = goBtn.href;
+            }
+            sbar.addEventListener('submit', function (ev) {
+              ev.preventDefault();
+              if (sbtn.disabled) return;
+              busy(true);
+              Promise.all([pfFrom.settle(), pfTo.settle()]).then(go, go);
+            });
+            window.addEventListener('pageshow', function () { busy(false); });
             box.insertBefore(sbar, box.firstChild);
             var barsBox = el('div', 'gvt-bars');
             if (curDep && Object.keys(mapOut).length > 1) barsBox.appendChild(dayCol(T.outLbl, true));
